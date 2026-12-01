@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSLearn — Learn TypeScript in your browser</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233178c6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='28' font-weight='bold' text-anchor='middle' fill='white'%3ETS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08111f; --surface:#0f1b30; --surface2:#142340; --border:#223559;
+  --text:#e8f0ff; --muted:#8ea3c9; --accent:#3178c6; --accent2:#22d3ee;
+  --ok:#3ddc97; --err:#ff6b81; --warn:#ffc857;
+  --grad:linear-gradient(135deg,#3178c6,#22d3ee);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.65;min-height:100vh;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(49,120,198,.25),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(34,211,238,.10),transparent 60%);
+  background-attachment:fixed}
+code{font-family:var(--mono);font-size:.88em;background:rgba(49,120,198,.22);color:#a9d2ff;padding:.1em .45em;border-radius:6px}
+
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:12px 22px;
+  background:rgba(8,17,31,.84);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;letter-spacing:-.01em;text-decoration:none;color:var(--text)}
+.brand svg{width:34px;height:34px;flex:none}
+.brand span em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.spacer{flex:1}
+.progress{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted)}
+.bar{width:150px;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;border:1px solid var(--border)}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .5s}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;padding:5px 12px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.pill b{width:8px;height:8px;border-radius:50%;background:var(--warn);animation:pulse 1.2s infinite}
+.pill.ready b{background:var(--ok);animation:none}
+.pill.fail b{background:var(--err);animation:none}
+@keyframes pulse{50%{opacity:.3}}
+.menu-btn{display:none;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:7px 11px;font-size:1.1rem;cursor:pointer}
+
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);overflow-y:auto;padding:22px 16px 40px 22px;border-right:1px solid var(--border)}
+nav h4{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:0 0 12px 8px}
+nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:500;transition:.15s;margin-bottom:2px}
+nav a:hover{background:var(--surface2);color:var(--text)}
+nav a.active{background:linear-gradient(135deg,rgba(49,120,198,.35),rgba(34,211,238,.14));color:#fff;box-shadow:inset 0 0 0 1px rgba(49,120,198,.65)}
+nav a .n{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--surface2);border:1px solid var(--border);font-family:var(--mono)}
+nav a.done .n{background:rgba(61,220,151,.15);border-color:rgba(61,220,151,.5);color:var(--ok)}
+nav a.active .n{background:var(--grad);border-color:transparent;color:#fff}
+
+main{padding:34px clamp(18px,4vw,56px) 80px;min-width:0}
+.hero{margin-bottom:28px}
+.crumb{display:inline-flex;gap:8px;align-items:center;font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;color:var(--accent2);font-weight:600}
+h1{font-size:clamp(2rem,4.4vw,3.1rem);line-height:1.1;letter-spacing:-.025em;margin:10px 0 12px}
+h1 .emoji{margin-right:10px}
+.lead{font-size:1.1rem;color:#b9c9ee;max-width:70ch}
+h2{font-size:1.35rem;margin:38px 0 8px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:6px;height:22px;border-radius:4px;background:var(--grad)}
+p{margin:8px 0;max-width:75ch;color:#c6d3f0}
+
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 6px}
+.key{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px;position:relative;overflow:hidden}
+.key::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--grad)}
+.key h3{font-size:.98rem;margin-bottom:4px}
+.key p{font-size:.9rem;margin:0;color:var(--muted)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;margin:16px 0;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.card-head{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.card-title{font-weight:600;font-size:.95rem;min-width:0}
+.card-title small{font-family:var(--mono);font-size:.7rem;color:var(--accent2);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);padding:1px 7px;border-radius:6px;margin-left:8px;font-weight:500}
+.card-desc{color:var(--muted);font-size:.88rem;padding:12px 18px 0}
+.btns{margin-left:auto;display:flex;gap:8px;flex:none}
+button{font-family:var(--sans);cursor:pointer;border:0;border-radius:10px;font-weight:600;font-size:.88rem;padding:8px 16px;transition:.15s}
+.run{background:var(--grad);color:#fff;box-shadow:0 4px 18px rgba(49,120,198,.5)}
+.run:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.run:disabled{opacity:.6;cursor:wait;transform:none}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.ghost:hover{color:var(--text);border-color:var(--accent)}
+textarea{display:block;width:100%;background:#0a1426;color:#e3edff;border:0;outline:0;resize:none;padding:16px 18px;font-family:var(--mono);font-size:.9rem;line-height:1.7;tab-size:2;white-space:pre;overflow-x:auto;min-height:90px}
+textarea:focus{background:#0c182d}
+
+.status{display:none;align-items:center;gap:10px;padding:9px 18px;font-size:.84rem;font-weight:600;border-top:1px solid var(--border)}
+.status.show{display:flex}
+.status.ok{background:rgba(61,220,151,.08);color:var(--ok)}
+.status.bad{background:rgba(255,107,129,.09);color:var(--err)}
+.status small{font-weight:500;color:var(--muted);margin-left:auto}
+.problems{display:none;list-style:none;padding:4px 0 8px;background:rgba(255,107,129,.05)}
+.problems.show{display:block}
+.problems li{display:flex;gap:12px;padding:7px 18px;font-size:.86rem;font-family:var(--mono);color:#ffb3bf;line-height:1.5}
+.problems li b{flex:none;color:var(--err);font-weight:700;min-width:58px}
+.problems li span{min-width:0;word-break:break-word;white-space:pre-wrap}
+.problems li em{color:var(--muted);font-style:normal;margin-left:6px}
+.out-label{display:flex;align-items:center;gap:8px;padding:7px 18px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--border);background:var(--surface2)}
+.out-label b{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.out-label.ok b{background:var(--ok)}.out-label.bad b{background:var(--err)}
+pre.out{font-family:var(--mono);font-size:.88rem;line-height:1.65;padding:14px 18px;min-height:52px;max-height:340px;overflow:auto;background:#050c18;color:#b6f0dc;white-space:pre-wrap;word-break:break-word}
+pre.out.muted{color:#52698f;font-style:italic}
+pre.out .warn{color:var(--warn)} pre.out .error{color:#ff9aa9}
+details.js{border-top:1px solid var(--border);background:var(--surface2)}
+details.js summary{cursor:pointer;color:var(--accent2);font-weight:600;font-size:.84rem;padding:9px 18px;list-style:none}
+details.js summary::before{content:"▸ "}
+details.js[open] summary::before{content:"▾ "}
+details.js pre{font-family:var(--mono);font-size:.84rem;line-height:1.65;padding:12px 18px 16px;background:#060d1b;color:#f7df8a;overflow:auto;max-height:340px;white-space:pre}
+
+.challenge{margin-top:40px;border-radius:20px;padding:2px;background:var(--grad)}
+.challenge-in{background:var(--bg);border-radius:18px;padding:22px 22px 14px}
+.challenge h2{margin-top:0}
+.challenge .tag{font-size:.72rem;background:rgba(255,200,87,.15);color:var(--warn);padding:3px 10px;border-radius:99px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+details.sol{margin:10px 0 6px}
+details.sol summary{cursor:pointer;color:var(--accent2);font-weight:600;font-size:.9rem;padding:6px 0}
+details.sol pre{margin-top:8px;background:#050c18;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-family:var(--mono);font-size:.86rem;overflow:auto;color:#d6e4ff;line-height:1.65}
+.tip{display:flex;gap:12px;background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.25);border-radius:14px;padding:12px 16px;margin:16px 0;font-size:.92rem;color:#bfeeff}
+
+.pager{display:flex;gap:14px;justify-content:space-between;align-items:center;margin-top:44px;flex-wrap:wrap}
+.pager button{padding:12px 22px;font-size:.95rem}
+.complete{background:rgba(61,220,151,.14);color:var(--ok);border:1px solid rgba(61,220,151,.5)}
+.complete.is{background:var(--ok);color:#06241a}
+.next{background:var(--grad);color:#fff}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav{position:fixed;inset:61px 0 0 0;z-index:20;background:var(--bg);height:auto;transform:translateX(-100%);transition:.25s;border:0}
+  nav.open{transform:none}
+  .menu-btn{display:block}
+  .bar{width:70px}
+  .progress span{display:none}
+}
+@media (max-width:560px){.pill span{display:none}.card-title small{display:none}}
+
+/* Practice prompts + theme switch + playful quiz/certificate */
+.practice-hint{margin:8px 0 0;padding:10px 14px;border-radius:11px;background:rgba(255,200,87,.13);border:1px solid rgba(255,200,87,.48);color:#ffd779;font-size:.87rem}
+.practice-hint strong{color:#ffca58}
+.theme-btn,.quiz-btn{white-space:nowrap}
+body.light{--bg:#f3f7fc;--surface:#fff;--surface2:#e8f0fb;--border:#cbd8eb;--text:#17263d;--muted:#5e7190;--accent:#2769ae;--accent2:#087f9a;background-image:radial-gradient(900px 500px at 85% -10%,rgba(49,120,198,.13),transparent 60%)}
+body.light header{background:rgba(243,247,252,.9)}body.light .lead,body.light p{color:#405573}body.light nav a.active{color:#14335a}body.light textarea{background:#f7faff;color:#17263d}body.light pre.out,body.light details.js pre,body.light details.sol pre{background:#eef4fc;color:#213b5f}
+.quiz-wrap{max-width:850px}.quiz-question{padding:16px;margin:14px 0;background:var(--surface);border:1px solid var(--border);border-radius:14px}.quiz-question h3{font-size:1rem;margin-bottom:10px}.quiz-question label{display:block;padding:7px 10px;margin:5px 0;border-radius:8px;cursor:pointer;color:var(--text)}.quiz-question label:hover{background:var(--surface2)}.quiz-result{padding:16px;border-radius:14px;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.4);margin:16px 0;color:var(--text)}.certificate{display:none;margin:22px 0;padding:34px;text-align:center;border:7px double #3178c6;background:linear-gradient(135deg,#fff,#eef8ff);color:#17345a;border-radius:18px}.certificate h2{justify-content:center;color:#17345a;margin:8px 0}.certificate h2::before{display:none}.certificate .cert-name{font-size:2rem;font-weight:700;margin:14px 0}.certificate small{color:#45617e}.certificate.show{display:block}.cert-input{padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;margin:8px 0}
+@media print{header,nav,.pager,.quiz-actions,.theme-btn,.quiz-btn{display:none!important}.layout{display:block}main{padding:0}.certificate{display:block!important;page-break-inside:avoid}.quiz-wrap>*:not(.certificate){display:none!important}body{background:#fff!important}}
+
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle lessons">☰</button>
+  <a class="brand" href="#lesson-1">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3178c6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><text x="32" y="43" font-family="monospace" font-size="28" font-weight="bold" text-anchor="middle" fill="#fff">TS</text></svg>
+    <span>TS<em>Learn</em></span>
+  </a>
+  <div class="spacer"></div>
+  <button class="ghost theme-btn" id="themeBtn" type="button" aria-label="Switch color theme">☀️ Light</button>
+  <button class="ghost quiz-btn" id="quizBtn" type="button">🧠 Quiz</button>
+  <div class="progress"><span id="progText">0 / 13 lessons + quiz</span><div class="bar"><i id="progBar"></i></div></div>
+  <div class="pill" id="tsStatus"><b></b><span id="tsStatusText">Loading compiler…</span></div>
+</header>
+
+<div class="layout">
+  <nav id="nav"><h4>TypeScript Basics</h4><div id="navList"></div></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+const TS_LIBS = {"lib.es2020.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2019\" />\n/// <reference lib=\"es2020.bigint\" />\n/// <reference lib=\"es2020.date\" />\n/// <reference lib=\"es2020.number\" />\n/// <reference lib=\"es2020.promise\" />\n/// <reference lib=\"es2020.sharedmemory\" />\n/// <reference lib=\"es2020.string\" />\n/// <reference lib=\"es2020.symbol.wellknown\" />\n/// <reference lib=\"es2020.intl\" />\n","lib.es2019.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2018\" />\n/// <reference lib=\"es2019.array\" />\n/// <reference lib=\"es2019.object\" />\n/// <reference lib=\"es2019.string\" />\n/// <reference lib=\"es2019.symbol\" />\n/// <reference lib=\"es2019.intl\" />\n","lib.es2018.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2017\" />\n/// <reference lib=\"es2018.asynciterable\" />\n/// <reference lib=\"es2018.asyncgenerator\" />\n/// <reference lib=\"es2018.promise\" />\n/// <reference lib=\"es2018.regexp\" />\n/// <reference lib=\"es2018.intl\" />\n","lib.es2017.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2016\" />\n/// <reference lib=\"es2017.arraybuffer\" />\n/// <reference lib=\"es2017.date\" />\n/// <reference lib=\"es2017.intl\" />\n/// <reference lib=\"es2017.object\" />\n/// <reference lib=\"es2017.sharedmemory\" />\n/// <reference lib=\"es2017.string\" />\n/// <reference lib=\"es2017.typedarrays\" />\n","lib.es2016.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2015\" />\n/// <reference lib=\"es2016.array.include\" />\n/// <reference lib=\"es2016.intl\" />\n","lib.es2015.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es5\" />\n/// <reference lib=\"es2015.core\" />\n/// <reference lib=\"es2015.collection\" />\n/// <reference lib=\"es2015.iterable\" />\n/// <reference lib=\"es2015.generator\" />\n/// <reference lib=\"es2015.promise\" />\n/// <reference lib=\"es2015.proxy\" />\n/// <reference lib=\"es2015.reflect\" />\n/// <reference lib=\"es2015.symbol\" />\n/// <reference lib=\"es2015.symbol.wellknown\" />\n","lib.es5.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"decorators\" />\n/// <reference lib=\"decorators.legacy\" />\n/////////////////////////////\n/// ECMAScript APIs\n/////////////////////////////\ndeclare var NaN: number;\ndeclare var Infinity: number;\ndeclare function eval(x: string): any;\ndeclare function parseInt(string: string, radix?: number): number;\ndeclare function parseFloat(string: string): number;\ndeclare function isNaN(number: number): boolean;\ndeclare function isFinite(number: number): boolean;\ndeclare function decodeURI(encodedURI: string): string;\ndeclare function decodeURIComponent(encodedURIComponent: string): string;\ndeclare function encodeURI(uri: string): string;\ndeclare function encodeURIComponent(uriComponent: string | number | boolean): string;\ndeclare function escape(string: string): string;\ndeclare function unescape(string: string): string;\ninterface Symbol {\n    toString(): string;\n    valueOf(): symbol;\n}\ndeclare type PropertyKey = string | number | symbol;\ninterface PropertyDescriptor {\n    configurable?: boolean;\n    enumerable?: boolean;\n    value?: any;\n    writable?: boolean;\n    get?(): any;\n    set?(v: any): void;\n}\ninterface PropertyDescriptorMap {\n    [key: PropertyKey]: PropertyDescriptor;\n}\ninterface Object {\n    constructor: Function;\n    toString(): string;\n    toLocaleString(): string;\n    valueOf(): Object;\n    hasOwnProperty(v: PropertyKey): boolean;\n    isPrototypeOf(v: Object): boolean;\n    propertyIsEnumerable(v: PropertyKey): boolean;\n}\ninterface ObjectConstructor {\n    new (value?: any): Object;\n    (): any;\n    (value: any): any;\n    readonly prototype: Object;\n    getPrototypeOf(o: any): any;\n    getOwnPropertyDescriptor(o: any, p: PropertyKey): PropertyDescriptor | undefined;\n    getOwnPropertyNames(o: any): string[];\n    create(o: object | null): any;\n    create(o: object | null, properties: PropertyDescriptorMap & ThisType<any>): any;\n    defineProperty<T>(o: T, p: PropertyKey, attributes: PropertyDescriptor & ThisType<any>): T;\n    defineProperties<T>(o: T, properties: PropertyDescriptorMap & ThisType<any>): T;\n    seal<T>(o: T): T;\n    freeze<T extends Function>(f: T): T;\n    freeze<T extends { [idx: string]: U | null | undefined | object; }, U extends string | bigint | number | boolean | symbol>(o: T): Readonly<T>;\n    freeze<T>(o: T): Readonly<T>;\n    preventExtensions<T>(o: T): T;\n    isSealed(o: any): boolean;\n    isFrozen(o: any): boolean;\n    isExtensible(o: any): boolean;\n    keys(o: object): string[];\n}\ndeclare var Object: ObjectConstructor;\ninterface Function {\n    apply(this: Function, thisArg: any, argArray?: any): any;\n    call(this: Function, thisArg: any, ...argArray: any[]): any;\n    bind(this: Function, thisArg: any, ...argArray: any[]): any;\n    toString(): string;\n    prototype: any;\n    readonly length: number;\n    arguments: any;\n    caller: Function;\n}\ninterface FunctionConstructor {\n    new (...args: string[]): Function;\n    (...args: string[]): Function;\n    readonly prototype: Function;\n}\ndeclare var Function: FunctionConstructor;\ntype ThisParameterType<T> = T extends (this: infer U, ...args: never) => any ? U : unknown;\ntype OmitThisParameter<T> = unknown extends ThisParameterType<T> ? T : T extends (...args: infer A) => infer R ? (...args: A) => R : T;\ninterface CallableFunction extends Function {\n    apply<T, R>(this: (this: T) => R, thisArg: T): R;\n    apply<T, A extends any[], R>(this: (this: T, ...args: A) => R, thisArg: T, args: A): R;\n    call<T, A extends any[], R>(this: (this: T, ...args: A) => R, thisArg: T, ...args: A): R;\n    bind<T>(this: T, thisArg: ThisParameterType<T>): OmitThisParameter<T>;\n    bind<T, A extends any[], B extends any[], R>(this: (this: T, ...args: [...A, ...B]) => R, thisArg: T, ...args: A): (...args: B) => R;\n}\ninterface NewableFunction extends Function {\n    apply<T>(this: new () => T, thisArg: T): void;\n    apply<T, A extends any[]>(this: new (...args: A) => T, thisArg: T, args: A): void;\n    call<T, A extends any[]>(this: new (...args: A) => T, thisArg: T, ...args: A): void;\n    bind<T>(this: T, thisArg: any): T;\n    bind<A extends any[], B extends any[], R>(this: new (...args: [...A, ...B]) => R, thisArg: any, ...args: A): new (...args: B) => R;\n}\ninterface IArguments {\n    [index: number]: any;\n    length: number;\n    callee: Function;\n}\ninterface String {\n    toString(): string;\n    charAt(pos: number): string;\n    charCodeAt(index: number): number;\n    concat(...strings: string[]): string;\n    indexOf(searchString: string, position?: number): number;\n    lastIndexOf(searchString: string, position?: number): number;\n    localeCompare(that: string): number;\n    match(regexp: string | RegExp): RegExpMatchArray | null;\n    replace(searchValue: string | RegExp, replaceValue: string): string;\n    replace(searchValue: string | RegExp, replacer: (substring: string, ...args: any[]) => string): string;\n    search(regexp: string | RegExp): number;\n    slice(start?: number, end?: number): string;\n    split(separator: string | RegExp, limit?: number): string[];\n    substring(start: number, end?: number): string;\n    toLowerCase(): string;\n    toLocaleLowerCase(locales?: string | string[]): string;\n    toUpperCase(): string;\n    toLocaleUpperCase(locales?: string | string[]): string;\n    trim(): string;\n    readonly length: number;\n    substr(from: number, length?: number): string;\n    valueOf(): string;\n    readonly [index: number]: string;\n}\ninterface StringConstructor {\n    new (value?: any): String;\n    (value?: any): string;\n    readonly prototype: String;\n    fromCharCode(...codes: number[]): string;\n}\ndeclare var String: StringConstructor;\ninterface Boolean {\n    valueOf(): boolean;\n}\ninterface BooleanConstructor {\n    new (value?: any): Boolean;\n    <T>(value?: T): boolean;\n    readonly prototype: Boolean;\n}\ndeclare var Boolean: BooleanConstructor;\ninterface Number {\n    toString(radix?: number): string;\n    toFixed(fractionDigits?: number): string;\n    toExponential(fractionDigits?: number): string;\n    toPrecision(precision?: number): string;\n    valueOf(): number;\n}\ninterface NumberConstructor {\n    new (value?: any): Number;\n    (value?: any): number;\n    readonly prototype: Number;\n    readonly MAX_VALUE: number;\n    readonly MIN_VALUE: number;\n    readonly NaN: number;\n    readonly NEGATIVE_INFINITY: number;\n    readonly POSITIVE_INFINITY: number;\n}\ndeclare var Number: NumberConstructor;\ninterface TemplateStringsArray extends ReadonlyArray<string> {\n    readonly raw: readonly string[];\n}\ninterface ImportMeta {\n}\ninterface ImportCallOptions {\n     assert?: ImportAssertions;\n    with?: ImportAttributes;\n}\ninterface ImportAssertions {\n    [key: string]: string;\n}\ninterface ImportAttributes {\n    [key: string]: string;\n}\ninterface Math {\n    readonly E: number;\n    readonly LN10: number;\n    readonly LN2: number;\n    readonly LOG2E: number;\n    readonly LOG10E: number;\n    readonly PI: number;\n    readonly SQRT1_2: number;\n    readonly SQRT2: number;\n    abs(x: number): number;\n    acos(x: number): number;\n    asin(x: number): number;\n    atan(x: number): number;\n    atan2(y: number, x: number): number;\n    ceil(x: number): number;\n    cos(x: number): number;\n    exp(x: number): number;\n    floor(x: number): number;\n    log(x: number): number;\n    max(...values: number[]): number;\n    min(...values: number[]): number;\n    pow(x: number, y: number): number;\n    random(): number;\n    round(x: number): number;\n    sin(x: number): number;\n    sqrt(x: number): number;\n    tan(x: number): number;\n}\ndeclare var Math: Math;\ninterface Date {\n    toString(): string;\n    toDateString(): string;\n    toTimeString(): string;\n    toLocaleString(): string;\n    toLocaleDateString(): string;\n    toLocaleTimeString(): string;\n    valueOf(): number;\n    getTime(): number;\n    getFullYear(): number;\n    getUTCFullYear(): number;\n    getMonth(): number;\n    getUTCMonth(): number;\n    getDate(): number;\n    getUTCDate(): number;\n    getDay(): number;\n    getUTCDay(): number;\n    getHours(): number;\n    getUTCHours(): number;\n    getMinutes(): number;\n    getUTCMinutes(): number;\n    getSeconds(): number;\n    getUTCSeconds(): number;\n    getMilliseconds(): number;\n    getUTCMilliseconds(): number;\n    getTimezoneOffset(): number;\n    setTime(time: number): number;\n    setMilliseconds(ms: number): number;\n    setUTCMilliseconds(ms: number): number;\n    setSeconds(sec: number, ms?: number): number;\n    setUTCSeconds(sec: number, ms?: number): number;\n    setMinutes(min: number, sec?: number, ms?: number): number;\n    setUTCMinutes(min: number, sec?: number, ms?: number): number;\n    setHours(hours: number, min?: number, sec?: number, ms?: number): number;\n    setUTCHours(hours: number, min?: number, sec?: number, ms?: number): number;\n    setDate(date: number): number;\n    setUTCDate(date: number): number;\n    setMonth(month: number, date?: number): number;\n    setUTCMonth(month: number, date?: number): number;\n    setFullYear(year: number, month?: number, date?: number): number;\n    setUTCFullYear(year: number, month?: number, date?: number): number;\n    toUTCString(): string;\n    toISOString(): string;\n    toJSON(key?: any): string;\n}\ninterface DateConstructor {\n    new (): Date;\n    new (value: number | string): Date;\n    new (year: number, monthIndex: number, date?: number, hours?: number, minutes?: number, seconds?: number, ms?: number): Date;\n    (): string;\n    readonly prototype: Date;\n    parse(s: string): number;\n    UTC(year: number, monthIndex: number, date?: number, hours?: number, minutes?: number, seconds?: number, ms?: number): number;\n    now(): number;\n}\ndeclare var Date: DateConstructor;\ninterface RegExpMatchArray extends Array<string> {\n    index?: number;\n    input?: string;\n    0: string;\n}\ninterface RegExpExecArray extends Array<string> {\n    index: number;\n    input: string;\n    0: string;\n}\ninterface RegExp {\n    exec(string: string): RegExpExecArray | null;\n    test(string: string): boolean;\n    readonly source: string;\n    readonly global: boolean;\n    readonly ignoreCase: boolean;\n    readonly multiline: boolean;\n    lastIndex: number;\n    compile(pattern: string, flags?: string): this;\n}\ninterface RegExpConstructor {\n    new (pattern: RegExp | string): RegExp;\n    new (pattern: string, flags?: string): RegExp;\n    (pattern: RegExp | string): RegExp;\n    (pattern: string, flags?: string): RegExp;\n    readonly \"prototype\": RegExp;\n    \"$1\": string;\n    \"$2\": string;\n    \"$3\": string;\n    \"$4\": string;\n    \"$5\": string;\n    \"$6\": string;\n    \"$7\": string;\n    \"$8\": string;\n    \"$9\": string;\n    \"input\": string;\n    \"$_\": string;\n    \"lastMatch\": string;\n    \"$&\": string;\n    \"lastParen\": string;\n    \"$+\": string;\n    \"leftContext\": string;\n    \"$`\": string;\n    \"rightContext\": string;\n    \"$'\": string;\n}\ndeclare var RegExp: RegExpConstructor;\ninterface Error {\n    name: string;\n    message: string;\n    stack?: string;\n}\ninterface ErrorConstructor {\n    new (message?: string): Error;\n    (message?: string): Error;\n    readonly prototype: Error;\n}\ndeclare var Error: ErrorConstructor;\ninterface EvalError extends Error {\n}\ninterface EvalErrorConstructor extends ErrorConstructor {\n    new (message?: string): EvalError;\n    (message?: string): EvalError;\n    readonly prototype: EvalError;\n}\ndeclare var EvalError: EvalErrorConstructor;\ninterface RangeError extends Error {\n}\ninterface RangeErrorConstructor extends ErrorConstructor {\n    new (message?: string): RangeError;\n    (message?: string): RangeError;\n    readonly prototype: RangeError;\n}\ndeclare var RangeError: RangeErrorConstructor;\ninterface ReferenceError extends Error {\n}\ninterface ReferenceErrorConstructor extends ErrorConstructor {\n    new (message?: string): ReferenceError;\n    (message?: string): ReferenceError;\n    readonly prototype: ReferenceError;\n}\ndeclare var ReferenceError: ReferenceErrorConstructor;\ninterface SyntaxError extends Error {\n}\ninterface SyntaxErrorConstructor extends ErrorConstructor {\n    new (message?: string): SyntaxError;\n    (message?: string): SyntaxError;\n    readonly prototype: SyntaxError;\n}\ndeclare var SyntaxError: SyntaxErrorConstructor;\ninterface TypeError extends Error {\n}\ninterface TypeErrorConstructor extends ErrorConstructor {\n    new (message?: string): TypeError;\n    (message?: string): TypeError;\n    readonly prototype: TypeError;\n}\ndeclare var TypeError: TypeErrorConstructor;\ninterface URIError extends Error {\n}\ninterface URIErrorConstructor extends ErrorConstructor {\n    new (message?: string): URIError;\n    (message?: string): URIError;\n    readonly prototype: URIError;\n}\ndeclare var URIError: URIErrorConstructor;\ninterface JSON {\n    parse(text: string, reviver?: (this: any, key: string, value: any) => any): any;\n    stringify(value: any, replacer?: (this: any, key: string, value: any) => any, space?: string | number): string;\n    stringify(value: any, replacer?: (number | string)[] | null, space?: string | number): string;\n}\ndeclare var JSON: JSON;\n/////////////////////////////\n/// ECMAScript Array API (specially handled by compiler)\n/////////////////////////////\ninterface ReadonlyArray<T> {\n    readonly length: number;\n    toString(): string;\n    toLocaleString(): string;\n    concat(...items: ConcatArray<T>[]): T[];\n    concat(...items: (T | ConcatArray<T>)[]): T[];\n    join(separator?: string): string;\n    slice(start?: number, end?: number): T[];\n    indexOf(searchElement: T, fromIndex?: number): number;\n    lastIndexOf(searchElement: T, fromIndex?: number): number;\n    every<S extends T>(predicate: (value: T, index: number, array: readonly T[]) => value is S, thisArg?: any): this is readonly S[];\n    every(predicate: (value: T, index: number, array: readonly T[]) => unknown, thisArg?: any): boolean;\n    some(predicate: (value: T, index: number, array: readonly T[]) => unknown, thisArg?: any): boolean;\n    forEach(callbackfn: (value: T, index: number, array: readonly T[]) => void, thisArg?: any): void;\n    map<U>(callbackfn: (value: T, index: number, array: readonly T[]) => U, thisArg?: any): U[];\n    filter<S extends T>(predicate: (value: T, index: number, array: readonly T[]) => value is S, thisArg?: any): S[];\n    filter(predicate: (value: T, index: number, array: readonly T[]) => unknown, thisArg?: any): T[];\n    reduce(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: readonly T[]) => T): T;\n    reduce(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: readonly T[]) => T, initialValue: T): T;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: T, currentIndex: number, array: readonly T[]) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: readonly T[]) => T): T;\n    reduceRight(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: readonly T[]) => T, initialValue: T): T;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: T, currentIndex: number, array: readonly T[]) => U, initialValue: U): U;\n    readonly [n: number]: T;\n}\ninterface ConcatArray<T> {\n    readonly length: number;\n    readonly [n: number]: T;\n    join(separator?: string): string;\n    slice(start?: number, end?: number): T[];\n}\ninterface Array<T> {\n    length: number;\n    toString(): string;\n    toLocaleString(): string;\n    pop(): T | undefined;\n    push(...items: T[]): number;\n    concat(...items: ConcatArray<T>[]): T[];\n    concat(...items: (T | ConcatArray<T>)[]): T[];\n    join(separator?: string): string;\n    reverse(): T[];\n    shift(): T | undefined;\n    slice(start?: number, end?: number): T[];\n    sort(compareFn?: (a: T, b: T) => number): this;\n    splice(start: number, deleteCount?: number): T[];\n    splice(start: number, deleteCount: number, ...items: T[]): T[];\n    unshift(...items: T[]): number;\n    indexOf(searchElement: T, fromIndex?: number): number;\n    lastIndexOf(searchElement: T, fromIndex?: number): number;\n    every<S extends T>(predicate: (value: T, index: number, array: T[]) => value is S, thisArg?: any): this is S[];\n    every(predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: any): boolean;\n    some(predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: any): boolean;\n    forEach(callbackfn: (value: T, index: number, array: T[]) => void, thisArg?: any): void;\n    map<U>(callbackfn: (value: T, index: number, array: T[]) => U, thisArg?: any): U[];\n    filter<S extends T>(predicate: (value: T, index: number, array: T[]) => value is S, thisArg?: any): S[];\n    filter(predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: any): T[];\n    reduce(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: T[]) => T): T;\n    reduce(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: T[]) => T, initialValue: T): T;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: T, currentIndex: number, array: T[]) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: T[]) => T): T;\n    reduceRight(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: T[]) => T, initialValue: T): T;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: T, currentIndex: number, array: T[]) => U, initialValue: U): U;\n    [n: number]: T;\n}\ninterface ArrayConstructor {\n    new (arrayLength?: number): any[];\n    new <T>(arrayLength: number): T[];\n    new <T>(...items: T[]): T[];\n    (arrayLength?: number): any[];\n    <T>(arrayLength: number): T[];\n    <T>(...items: T[]): T[];\n    isArray(arg: any): arg is any[];\n    readonly prototype: any[];\n}\ndeclare var Array: ArrayConstructor;\ninterface TypedPropertyDescriptor<T> {\n    enumerable?: boolean;\n    configurable?: boolean;\n    writable?: boolean;\n    value?: T;\n    get?: () => T;\n    set?: (value: T) => void;\n}\ndeclare type PromiseConstructorLike = new <T>(executor: (resolve: (value: T | PromiseLike<T>) => void, reject: (reason?: any) => void) => void) => PromiseLike<T>;\ninterface PromiseLike<T> {\n    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): PromiseLike<TResult1 | TResult2>;\n}\ninterface Promise<T> {\n    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): Promise<TResult1 | TResult2>;\n    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): Promise<T | TResult>;\n}\ntype Awaited<T> = T extends null | undefined ? T : // special case for `null | undefined` when not in `--strictNullChecks` mode\n    T extends object & { then(onfulfilled: infer F, ...args: infer _): any; } ? // `await` only unwraps object types with a callable `then`. Non-object types are not unwrapped\n        F extends ((value: infer V, ...args: infer _) => any) ? // if the argument to `then` is callable, extracts the first argument\n            Awaited<V> : // recursively unwrap the value\n        never : // the argument to `then` was not callable\n    T; // non-object or non-thenable\ninterface ArrayLike<T> {\n    readonly length: number;\n    readonly [n: number]: T;\n}\ntype Partial<T> = {\n    [P in keyof T]?: T[P];\n};\ntype Required<T> = {\n    [P in keyof T]-?: T[P];\n};\ntype Readonly<T> = {\n    readonly [P in keyof T]: T[P];\n};\ntype Pick<T, K extends keyof T> = {\n    [P in K]: T[P];\n};\ntype Record<K extends keyof any, T> = {\n    [P in K]: T;\n};\ntype Exclude<T, U> = T extends U ? never : T;\ntype Extract<T, U> = T extends U ? T : never;\ntype Omit<T, K extends keyof any> = Pick<T, Exclude<keyof T, K>>;\ntype NonNullable<T> = T & {};\ntype Parameters<T extends (...args: any) => any> = T extends (...args: infer P) => any ? P : never;\ntype ConstructorParameters<T extends abstract new (...args: any) => any> = T extends abstract new (...args: infer P) => any ? P : never;\ntype ReturnType<T extends (...args: any) => any> = T extends (...args: any) => infer R ? R : any;\ntype InstanceType<T extends abstract new (...args: any) => any> = T extends abstract new (...args: any) => infer R ? R : any;\ntype Uppercase<S extends string> = intrinsic;\ntype Lowercase<S extends string> = intrinsic;\ntype Capitalize<S extends string> = intrinsic;\ntype Uncapitalize<S extends string> = intrinsic;\ntype NoInfer<T> = intrinsic;\ninterface ThisType<T> {}\ninterface WeakKeyTypes {\n    object: object;\n}\ntype WeakKey = WeakKeyTypes[keyof WeakKeyTypes];\ninterface ArrayBuffer {\n    readonly byteLength: number;\n    slice(begin?: number, end?: number): ArrayBuffer;\n}\ninterface ArrayBufferTypes {\n    ArrayBuffer: ArrayBuffer;\n}\ntype ArrayBufferLike = ArrayBufferTypes[keyof ArrayBufferTypes];\ninterface ArrayBufferConstructor {\n    readonly prototype: ArrayBuffer;\n    new (byteLength: number): ArrayBuffer;\n    isView(arg: any): arg is ArrayBufferView;\n}\ndeclare var ArrayBuffer: ArrayBufferConstructor;\ninterface ArrayBufferView<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n}\ninterface DataView<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    getFloat32(byteOffset: number, littleEndian?: boolean): number;\n    getFloat64(byteOffset: number, littleEndian?: boolean): number;\n    getInt8(byteOffset: number): number;\n    getInt16(byteOffset: number, littleEndian?: boolean): number;\n    getInt32(byteOffset: number, littleEndian?: boolean): number;\n    getUint8(byteOffset: number): number;\n    getUint16(byteOffset: number, littleEndian?: boolean): number;\n    getUint32(byteOffset: number, littleEndian?: boolean): number;\n    setFloat32(byteOffset: number, value: number, littleEndian?: boolean): void;\n    setFloat64(byteOffset: number, value: number, littleEndian?: boolean): void;\n    setInt8(byteOffset: number, value: number): void;\n    setInt16(byteOffset: number, value: number, littleEndian?: boolean): void;\n    setInt32(byteOffset: number, value: number, littleEndian?: boolean): void;\n    setUint8(byteOffset: number, value: number): void;\n    setUint16(byteOffset: number, value: number, littleEndian?: boolean): void;\n    setUint32(byteOffset: number, value: number, littleEndian?: boolean): void;\n}\ninterface DataViewConstructor {\n    readonly prototype: DataView<ArrayBufferLike>;\n    new <TArrayBuffer extends ArrayBufferLike & { BYTES_PER_ELEMENT?: never; }>(buffer: TArrayBuffer, byteOffset?: number, byteLength?: number): DataView<TArrayBuffer>;\n}\ndeclare var DataView: DataViewConstructor;\ninterface Int8Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    every(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    fill(value: number, start?: number, end?: number): this;\n    filter(predicate: (value: number, index: number, array: this) => any, thisArg?: any): Int8Array<ArrayBuffer>;\n    find(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number | undefined;\n    findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: number, index: number, array: this) => void, thisArg?: any): void;\n    indexOf(searchElement: number, fromIndex?: number): number;\n    join(separator?: string): string;\n    lastIndexOf(searchElement: number, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: number, index: number, array: this) => number, thisArg?: any): Int8Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<number>, offset?: number): void;\n    slice(start?: number, end?: number): Int8Array<ArrayBuffer>;\n    some(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    sort(compareFn?: (a: number, b: number) => number): this;\n    subarray(begin?: number, end?: number): Int8Array<TArrayBuffer>;\n    toLocaleString(): string;\n    toString(): string;\n    valueOf(): this;\n    [index: number]: number;\n}\ninterface Int8ArrayConstructor {\n    readonly prototype: Int8Array<ArrayBufferLike>;\n    new (length: number): Int8Array<ArrayBuffer>;\n    new (array: ArrayLike<number>): Int8Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): Int8Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): Int8Array<ArrayBuffer>;\n    new (array: ArrayLike<number> | ArrayBuffer): Int8Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: number[]): Int8Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<number>): Int8Array<ArrayBuffer>;\n    from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number, thisArg?: any): Int8Array<ArrayBuffer>;\n}\ndeclare var Int8Array: Int8ArrayConstructor;\ninterface Uint8Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    every(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    fill(value: number, start?: number, end?: number): this;\n    filter(predicate: (value: number, index: number, array: this) => any, thisArg?: any): Uint8Array<ArrayBuffer>;\n    find(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number | undefined;\n    findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: number, index: number, array: this) => void, thisArg?: any): void;\n    indexOf(searchElement: number, fromIndex?: number): number;\n    join(separator?: string): string;\n    lastIndexOf(searchElement: number, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: number, index: number, array: this) => number, thisArg?: any): Uint8Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<number>, offset?: number): void;\n    slice(start?: number, end?: number): Uint8Array<ArrayBuffer>;\n    some(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    sort(compareFn?: (a: number, b: number) => number): this;\n    subarray(begin?: number, end?: number): Uint8Array<TArrayBuffer>;\n    toLocaleString(): string;\n    toString(): string;\n    valueOf(): this;\n    [index: number]: number;\n}\ninterface Uint8ArrayConstructor {\n    readonly prototype: Uint8Array<ArrayBufferLike>;\n    new (length: number): Uint8Array<ArrayBuffer>;\n    new (array: ArrayLike<number>): Uint8Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): Uint8Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): Uint8Array<ArrayBuffer>;\n    new (array: ArrayLike<number> | ArrayBuffer): Uint8Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: number[]): Uint8Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<number>): Uint8Array<ArrayBuffer>;\n    from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number, thisArg?: any): Uint8Array<ArrayBuffer>;\n}\ndeclare var Uint8Array: Uint8ArrayConstructor;\ninterface Uint8ClampedArray<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    every(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    fill(value: number, start?: number, end?: number): this;\n    filter(predicate: (value: number, index: number, array: this) => any, thisArg?: any): Uint8ClampedArray<ArrayBuffer>;\n    find(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number | undefined;\n    findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: number, index: number, array: this) => void, thisArg?: any): void;\n    indexOf(searchElement: number, fromIndex?: number): number;\n    join(separator?: string): string;\n    lastIndexOf(searchElement: number, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: number, index: number, array: this) => number, thisArg?: any): Uint8ClampedArray<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<number>, offset?: number): void;\n    slice(start?: number, end?: number): Uint8ClampedArray<ArrayBuffer>;\n    some(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    sort(compareFn?: (a: number, b: number) => number): this;\n    subarray(begin?: number, end?: number): Uint8ClampedArray<TArrayBuffer>;\n    toLocaleString(): string;\n    toString(): string;\n    valueOf(): this;\n    [index: number]: number;\n}\ninterface Uint8ClampedArrayConstructor {\n    readonly prototype: Uint8ClampedArray<ArrayBufferLike>;\n    new (length: number): Uint8ClampedArray<ArrayBuffer>;\n    new (array: ArrayLike<number>): Uint8ClampedArray<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): Uint8ClampedArray<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): Uint8ClampedArray<ArrayBuffer>;\n    new (array: ArrayLike<number> | ArrayBuffer): Uint8ClampedArray<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: number[]): Uint8ClampedArray<ArrayBuffer>;\n    from(arrayLike: ArrayLike<number>): Uint8ClampedArray<ArrayBuffer>;\n    from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number, thisArg?: any): Uint8ClampedArray<ArrayBuffer>;\n}\ndeclare var Uint8ClampedArray: Uint8ClampedArrayConstructor;\ninterface Int16Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    every(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    fill(value: number, start?: number, end?: number): this;\n    filter(predicate: (value: number, index: number, array: this) => any, thisArg?: any): Int16Array<ArrayBuffer>;\n    find(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number | undefined;\n    findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: number, index: number, array: this) => void, thisArg?: any): void;\n    indexOf(searchElement: number, fromIndex?: number): number;\n    join(separator?: string): string;\n    lastIndexOf(searchElement: number, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: number, index: number, array: this) => number, thisArg?: any): Int16Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<number>, offset?: number): void;\n    slice(start?: number, end?: number): Int16Array<ArrayBuffer>;\n    some(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    sort(compareFn?: (a: number, b: number) => number): this;\n    subarray(begin?: number, end?: number): Int16Array<TArrayBuffer>;\n    toLocaleString(): string;\n    toString(): string;\n    valueOf(): this;\n    [index: number]: number;\n}\ninterface Int16ArrayConstructor {\n    readonly prototype: Int16Array<ArrayBufferLike>;\n    new (length: number): Int16Array<ArrayBuffer>;\n    new (array: ArrayLike<number>): Int16Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): Int16Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): Int16Array<ArrayBuffer>;\n    new (array: ArrayLike<number> | ArrayBuffer): Int16Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: number[]): Int16Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<number>): Int16Array<ArrayBuffer>;\n    from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number, thisArg?: any): Int16Array<ArrayBuffer>;\n}\ndeclare var Int16Array: Int16ArrayConstructor;\ninterface Uint16Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    every(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    fill(value: number, start?: number, end?: number): this;\n    filter(predicate: (value: number, index: number, array: this) => any, thisArg?: any): Uint16Array<ArrayBuffer>;\n    find(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number | undefined;\n    findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: number, index: number, array: this) => void, thisArg?: any): void;\n    indexOf(searchElement: number, fromIndex?: number): number;\n    join(separator?: string): string;\n    lastIndexOf(searchElement: number, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: number, index: number, array: this) => number, thisArg?: any): Uint16Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<number>, offset?: number): void;\n    slice(start?: number, end?: number): Uint16Array<ArrayBuffer>;\n    some(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    sort(compareFn?: (a: number, b: number) => number): this;\n    subarray(begin?: number, end?: number): Uint16Array<TArrayBuffer>;\n    toLocaleString(): string;\n    toString(): string;\n    valueOf(): this;\n    [index: number]: number;\n}\ninterface Uint16ArrayConstructor {\n    readonly prototype: Uint16Array<ArrayBufferLike>;\n    new (length: number): Uint16Array<ArrayBuffer>;\n    new (array: ArrayLike<number>): Uint16Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): Uint16Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): Uint16Array<ArrayBuffer>;\n    new (array: ArrayLike<number> | ArrayBuffer): Uint16Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: number[]): Uint16Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<number>): Uint16Array<ArrayBuffer>;\n    from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number, thisArg?: any): Uint16Array<ArrayBuffer>;\n}\ndeclare var Uint16Array: Uint16ArrayConstructor;\ninterface Int32Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    every(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    fill(value: number, start?: number, end?: number): this;\n    filter(predicate: (value: number, index: number, array: this) => any, thisArg?: any): Int32Array<ArrayBuffer>;\n    find(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number | undefined;\n    findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: number, index: number, array: this) => void, thisArg?: any): void;\n    indexOf(searchElement: number, fromIndex?: number): number;\n    join(separator?: string): string;\n    lastIndexOf(searchElement: number, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: number, index: number, array: this) => number, thisArg?: any): Int32Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<number>, offset?: number): void;\n    slice(start?: number, end?: number): Int32Array<ArrayBuffer>;\n    some(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    sort(compareFn?: (a: number, b: number) => number): this;\n    subarray(begin?: number, end?: number): Int32Array<TArrayBuffer>;\n    toLocaleString(): string;\n    toString(): string;\n    valueOf(): this;\n    [index: number]: number;\n}\ninterface Int32ArrayConstructor {\n    readonly prototype: Int32Array<ArrayBufferLike>;\n    new (length: number): Int32Array<ArrayBuffer>;\n    new (array: ArrayLike<number>): Int32Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): Int32Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): Int32Array<ArrayBuffer>;\n    new (array: ArrayLike<number> | ArrayBuffer): Int32Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: number[]): Int32Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<number>): Int32Array<ArrayBuffer>;\n    from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number, thisArg?: any): Int32Array<ArrayBuffer>;\n}\ndeclare var Int32Array: Int32ArrayConstructor;\ninterface Uint32Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    every(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    fill(value: number, start?: number, end?: number): this;\n    filter(predicate: (value: number, index: number, array: this) => any, thisArg?: any): Uint32Array<ArrayBuffer>;\n    find(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number | undefined;\n    findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: number, index: number, array: this) => void, thisArg?: any): void;\n    indexOf(searchElement: number, fromIndex?: number): number;\n    join(separator?: string): string;\n    lastIndexOf(searchElement: number, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: number, index: number, array: this) => number, thisArg?: any): Uint32Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<number>, offset?: number): void;\n    slice(start?: number, end?: number): Uint32Array<ArrayBuffer>;\n    some(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    sort(compareFn?: (a: number, b: number) => number): this;\n    subarray(begin?: number, end?: number): Uint32Array<TArrayBuffer>;\n    toLocaleString(): string;\n    toString(): string;\n    valueOf(): this;\n    [index: number]: number;\n}\ninterface Uint32ArrayConstructor {\n    readonly prototype: Uint32Array<ArrayBufferLike>;\n    new (length: number): Uint32Array<ArrayBuffer>;\n    new (array: ArrayLike<number>): Uint32Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): Uint32Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): Uint32Array<ArrayBuffer>;\n    new (array: ArrayLike<number> | ArrayBuffer): Uint32Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: number[]): Uint32Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<number>): Uint32Array<ArrayBuffer>;\n    from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number, thisArg?: any): Uint32Array<ArrayBuffer>;\n}\ndeclare var Uint32Array: Uint32ArrayConstructor;\ninterface Float32Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    every(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    fill(value: number, start?: number, end?: number): this;\n    filter(predicate: (value: number, index: number, array: this) => any, thisArg?: any): Float32Array<ArrayBuffer>;\n    find(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number | undefined;\n    findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: number, index: number, array: this) => void, thisArg?: any): void;\n    indexOf(searchElement: number, fromIndex?: number): number;\n    join(separator?: string): string;\n    lastIndexOf(searchElement: number, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: number, index: number, array: this) => number, thisArg?: any): Float32Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<number>, offset?: number): void;\n    slice(start?: number, end?: number): Float32Array<ArrayBuffer>;\n    some(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    sort(compareFn?: (a: number, b: number) => number): this;\n    subarray(begin?: number, end?: number): Float32Array<TArrayBuffer>;\n    toLocaleString(): string;\n    toString(): string;\n    valueOf(): this;\n    [index: number]: number;\n}\ninterface Float32ArrayConstructor {\n    readonly prototype: Float32Array<ArrayBufferLike>;\n    new (length: number): Float32Array<ArrayBuffer>;\n    new (array: ArrayLike<number>): Float32Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): Float32Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): Float32Array<ArrayBuffer>;\n    new (array: ArrayLike<number> | ArrayBuffer): Float32Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: number[]): Float32Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<number>): Float32Array<ArrayBuffer>;\n    from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number, thisArg?: any): Float32Array<ArrayBuffer>;\n}\ndeclare var Float32Array: Float32ArrayConstructor;\ninterface Float64Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    every(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    fill(value: number, start?: number, end?: number): this;\n    filter(predicate: (value: number, index: number, array: this) => any, thisArg?: any): Float64Array<ArrayBuffer>;\n    find(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number | undefined;\n    findIndex(predicate: (value: number, index: number, obj: this) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: number, index: number, array: this) => void, thisArg?: any): void;\n    indexOf(searchElement: number, fromIndex?: number): number;\n    join(separator?: string): string;\n    lastIndexOf(searchElement: number, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: number, index: number, array: this) => number, thisArg?: any): Float64Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduce(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number): number;\n    reduceRight(callbackfn: (previousValue: number, currentValue: number, currentIndex: number, array: this) => number, initialValue: number): number;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: number, currentIndex: number, array: this) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<number>, offset?: number): void;\n    slice(start?: number, end?: number): Float64Array<ArrayBuffer>;\n    some(predicate: (value: number, index: number, array: this) => unknown, thisArg?: any): boolean;\n    sort(compareFn?: (a: number, b: number) => number): this;\n    subarray(begin?: number, end?: number): Float64Array<TArrayBuffer>;\n    toLocaleString(): string;\n    toString(): string;\n    valueOf(): this;\n    [index: number]: number;\n}\ninterface Float64ArrayConstructor {\n    readonly prototype: Float64Array<ArrayBufferLike>;\n    new (length: number): Float64Array<ArrayBuffer>;\n    new (array: ArrayLike<number>): Float64Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): Float64Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): Float64Array<ArrayBuffer>;\n    new (array: ArrayLike<number> | ArrayBuffer): Float64Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: number[]): Float64Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<number>): Float64Array<ArrayBuffer>;\n    from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number, thisArg?: any): Float64Array<ArrayBuffer>;\n}\ndeclare var Float64Array: Float64ArrayConstructor;\n/////////////////////////////\n/// ECMAScript Internationalization API\n/////////////////////////////\ndeclare namespace Intl {\n    interface CollatorOptions {\n        usage?: \"sort\" | \"search\" | undefined;\n        localeMatcher?: \"lookup\" | \"best fit\" | undefined;\n        numeric?: boolean | undefined;\n        caseFirst?: \"upper\" | \"lower\" | \"false\" | undefined;\n        sensitivity?: \"base\" | \"accent\" | \"case\" | \"variant\" | undefined;\n        collation?: \"big5han\" | \"compat\" | \"dict\" | \"direct\" | \"ducet\" | \"emoji\" | \"eor\" | \"gb2312\" | \"phonebk\" | \"phonetic\" | \"pinyin\" | \"reformed\" | \"searchjl\" | \"stroke\" | \"trad\" | \"unihan\" | \"zhuyin\" | undefined;\n        ignorePunctuation?: boolean | undefined;\n    }\n    interface ResolvedCollatorOptions {\n        locale: string;\n        usage: string;\n        sensitivity: string;\n        ignorePunctuation: boolean;\n        collation: string;\n        caseFirst: string;\n        numeric: boolean;\n    }\n    interface Collator {\n        compare(x: string, y: string): number;\n        resolvedOptions(): ResolvedCollatorOptions;\n    }\n    interface CollatorConstructor {\n        new (locales?: string | string[], options?: CollatorOptions): Collator;\n        (locales?: string | string[], options?: CollatorOptions): Collator;\n        supportedLocalesOf(locales: string | string[], options?: CollatorOptions): string[];\n    }\n    var Collator: CollatorConstructor;\n    interface NumberFormatOptionsStyleRegistry {\n        decimal: never;\n        percent: never;\n        currency: never;\n    }\n    type NumberFormatOptionsStyle = keyof NumberFormatOptionsStyleRegistry;\n    interface NumberFormatOptionsCurrencyDisplayRegistry {\n        code: never;\n        symbol: never;\n        name: never;\n    }\n    type NumberFormatOptionsCurrencyDisplay = keyof NumberFormatOptionsCurrencyDisplayRegistry;\n    interface NumberFormatOptionsUseGroupingRegistry {}\n    type NumberFormatOptionsUseGrouping = {} extends NumberFormatOptionsUseGroupingRegistry ? boolean : keyof NumberFormatOptionsUseGroupingRegistry | \"true\" | \"false\" | boolean;\n    type ResolvedNumberFormatOptionsUseGrouping = {} extends NumberFormatOptionsUseGroupingRegistry ? boolean : keyof NumberFormatOptionsUseGroupingRegistry | false;\n    interface NumberFormatOptions {\n        localeMatcher?: \"lookup\" | \"best fit\" | undefined;\n        style?: NumberFormatOptionsStyle | undefined;\n        currency?: string | undefined;\n        currencyDisplay?: NumberFormatOptionsCurrencyDisplay | undefined;\n        useGrouping?: NumberFormatOptionsUseGrouping | undefined;\n        minimumIntegerDigits?: number | undefined;\n        minimumFractionDigits?: number | undefined;\n        maximumFractionDigits?: number | undefined;\n        minimumSignificantDigits?: number | undefined;\n        maximumSignificantDigits?: number | undefined;\n    }\n    interface ResolvedNumberFormatOptions {\n        locale: string;\n        numberingSystem: string;\n        style: NumberFormatOptionsStyle;\n        currency?: string;\n        currencyDisplay?: NumberFormatOptionsCurrencyDisplay;\n        minimumIntegerDigits: number;\n        minimumFractionDigits?: number;\n        maximumFractionDigits?: number;\n        minimumSignificantDigits?: number;\n        maximumSignificantDigits?: number;\n        useGrouping: ResolvedNumberFormatOptionsUseGrouping;\n    }\n    interface NumberFormat {\n        format(value: number): string;\n        resolvedOptions(): ResolvedNumberFormatOptions;\n    }\n    interface NumberFormatConstructor {\n        new (locales?: string | string[], options?: NumberFormatOptions): NumberFormat;\n        (locales?: string | string[], options?: NumberFormatOptions): NumberFormat;\n        supportedLocalesOf(locales: string | string[], options?: NumberFormatOptions): string[];\n        readonly prototype: NumberFormat;\n    }\n    var NumberFormat: NumberFormatConstructor;\n    interface DateTimeFormatOptions {\n        localeMatcher?: \"best fit\" | \"lookup\" | undefined;\n        weekday?: \"long\" | \"short\" | \"narrow\" | undefined;\n        era?: \"long\" | \"short\" | \"narrow\" | undefined;\n        year?: \"numeric\" | \"2-digit\" | undefined;\n        month?: \"numeric\" | \"2-digit\" | \"long\" | \"short\" | \"narrow\" | undefined;\n        day?: \"numeric\" | \"2-digit\" | undefined;\n        hour?: \"numeric\" | \"2-digit\" | undefined;\n        minute?: \"numeric\" | \"2-digit\" | undefined;\n        second?: \"numeric\" | \"2-digit\" | undefined;\n        timeZoneName?: \"short\" | \"long\" | \"shortOffset\" | \"longOffset\" | \"shortGeneric\" | \"longGeneric\" | undefined;\n        formatMatcher?: \"best fit\" | \"basic\" | undefined;\n        hour12?: boolean | undefined;\n        timeZone?: string | undefined;\n    }\n    interface ResolvedDateTimeFormatOptions {\n        locale: string;\n        calendar: string;\n        numberingSystem: string;\n        timeZone: string;\n        hour12?: boolean;\n        weekday?: string;\n        era?: string;\n        year?: string;\n        month?: string;\n        day?: string;\n        hour?: string;\n        minute?: string;\n        second?: string;\n        timeZoneName?: string;\n    }\n    interface DateTimeFormat {\n        format(date?: Date | number): string;\n        resolvedOptions(): ResolvedDateTimeFormatOptions;\n    }\n    interface DateTimeFormatConstructor {\n        new (locales?: string | string[], options?: DateTimeFormatOptions): DateTimeFormat;\n        (locales?: string | string[], options?: DateTimeFormatOptions): DateTimeFormat;\n        supportedLocalesOf(locales: string | string[], options?: DateTimeFormatOptions): string[];\n        readonly prototype: DateTimeFormat;\n    }\n    var DateTimeFormat: DateTimeFormatConstructor;\n}\ninterface String {\n    localeCompare(that: string, locales?: string | string[], options?: Intl.CollatorOptions): number;\n}\ninterface Number {\n    toLocaleString(locales?: string | string[], options?: Intl.NumberFormatOptions): string;\n}\ninterface Date {\n    toLocaleString(locales?: string | string[], options?: Intl.DateTimeFormatOptions): string;\n    toLocaleDateString(locales?: string | string[], options?: Intl.DateTimeFormatOptions): string;\n    toLocaleTimeString(locales?: string | string[], options?: Intl.DateTimeFormatOptions): string;\n}\n","lib.decorators.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ntype ClassMemberDecoratorContext =\n    | ClassMethodDecoratorContext\n    | ClassGetterDecoratorContext\n    | ClassSetterDecoratorContext\n    | ClassFieldDecoratorContext\n    | ClassAccessorDecoratorContext;\ntype DecoratorContext =\n    | ClassDecoratorContext\n    | ClassMemberDecoratorContext;\ntype DecoratorMetadataObject = Record<PropertyKey, unknown> & object;\ntype DecoratorMetadata = typeof globalThis extends { Symbol: { readonly metadata: symbol; }; } ? DecoratorMetadataObject : DecoratorMetadataObject | undefined;\ninterface ClassDecoratorContext<\n    Class extends abstract new (...args: any) => any = abstract new (...args: any) => any,\n> {\n    readonly kind: \"class\";\n    readonly name: string | undefined;\n    addInitializer(initializer: (this: Class) => void): void;\n    readonly metadata: DecoratorMetadata;\n}\ninterface ClassMethodDecoratorContext<\n    This = unknown,\n    Value extends (this: This, ...args: any) => any = (this: This, ...args: any) => any,\n> {\n    readonly kind: \"method\";\n    readonly name: string | symbol;\n    readonly static: boolean;\n    readonly private: boolean;\n    readonly access: {\n        has(object: This): boolean;\n        get(object: This): Value;\n    };\n    addInitializer(initializer: (this: This) => void): void;\n    readonly metadata: DecoratorMetadata;\n}\ninterface ClassGetterDecoratorContext<\n    This = unknown,\n    Value = unknown,\n> {\n    readonly kind: \"getter\";\n    readonly name: string | symbol;\n    readonly static: boolean;\n    readonly private: boolean;\n    readonly access: {\n        has(object: This): boolean;\n        get(object: This): Value;\n    };\n    addInitializer(initializer: (this: This) => void): void;\n    readonly metadata: DecoratorMetadata;\n}\ninterface ClassSetterDecoratorContext<\n    This = unknown,\n    Value = unknown,\n> {\n    readonly kind: \"setter\";\n    readonly name: string | symbol;\n    readonly static: boolean;\n    readonly private: boolean;\n    readonly access: {\n        has(object: This): boolean;\n        set(object: This, value: Value): void;\n    };\n    addInitializer(initializer: (this: This) => void): void;\n    readonly metadata: DecoratorMetadata;\n}\ninterface ClassAccessorDecoratorContext<\n    This = unknown,\n    Value = unknown,\n> {\n    readonly kind: \"accessor\";\n    readonly name: string | symbol;\n    readonly static: boolean;\n    readonly private: boolean;\n    readonly access: {\n        has(object: This): boolean;\n        get(object: This): Value;\n        set(object: This, value: Value): void;\n    };\n    addInitializer(initializer: (this: This) => void): void;\n    readonly metadata: DecoratorMetadata;\n}\ninterface ClassAccessorDecoratorTarget<This, Value> {\n    get(this: This): Value;\n    set(this: This, value: Value): void;\n}\ninterface ClassAccessorDecoratorResult<This, Value> {\n    get?(this: This): Value;\n    set?(this: This, value: Value): void;\n    init?(this: This, value: Value): Value;\n}\ninterface ClassFieldDecoratorContext<\n    This = unknown,\n    Value = unknown,\n> {\n    readonly kind: \"field\";\n    readonly name: string | symbol;\n    readonly static: boolean;\n    readonly private: boolean;\n    readonly access: {\n        has(object: This): boolean;\n        get(object: This): Value;\n        set(object: This, value: Value): void;\n    };\n    addInitializer(initializer: (this: This) => void): void;\n    readonly metadata: DecoratorMetadata;\n}\n","lib.decorators.legacy.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ndeclare type ClassDecorator = <TFunction extends Function>(target: TFunction) => TFunction | void;\ndeclare type PropertyDecorator = (target: Object, propertyKey: string | symbol) => void;\ndeclare type MethodDecorator = <T>(target: Object, propertyKey: string | symbol, descriptor: TypedPropertyDescriptor<T>) => TypedPropertyDescriptor<T> | void;\ndeclare type ParameterDecorator = (target: Object, propertyKey: string | symbol | undefined, parameterIndex: number) => void;\n","lib.es2015.core.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface Array<T> {\n    find<S extends T>(predicate: (value: T, index: number, obj: T[]) => value is S, thisArg?: any): S | undefined;\n    find(predicate: (value: T, index: number, obj: T[]) => unknown, thisArg?: any): T | undefined;\n    findIndex(predicate: (value: T, index: number, obj: T[]) => unknown, thisArg?: any): number;\n    fill(value: T, start?: number, end?: number): this;\n    copyWithin(target: number, start: number, end?: number): this;\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string;\n}\ninterface ArrayConstructor {\n    from<T>(arrayLike: ArrayLike<T>): T[];\n    from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];\n    of<T>(...items: T[]): T[];\n}\ninterface DateConstructor {\n    new (value: number | string | Date): Date;\n}\ninterface Function {\n    readonly name: string;\n}\ninterface Math {\n    clz32(x: number): number;\n    imul(x: number, y: number): number;\n    sign(x: number): number;\n    log10(x: number): number;\n    log2(x: number): number;\n    log1p(x: number): number;\n    expm1(x: number): number;\n    cosh(x: number): number;\n    sinh(x: number): number;\n    tanh(x: number): number;\n    acosh(x: number): number;\n    asinh(x: number): number;\n    atanh(x: number): number;\n    hypot(...values: number[]): number;\n    trunc(x: number): number;\n    fround(x: number): number;\n    cbrt(x: number): number;\n}\ninterface NumberConstructor {\n    readonly EPSILON: number;\n    isFinite(number: unknown): boolean;\n    isInteger(number: unknown): boolean;\n    isNaN(number: unknown): boolean;\n    isSafeInteger(number: unknown): boolean;\n    readonly MAX_SAFE_INTEGER: number;\n    readonly MIN_SAFE_INTEGER: number;\n    parseFloat(string: string): number;\n    parseInt(string: string, radix?: number): number;\n}\ninterface ObjectConstructor {\n    assign<T extends {}, U>(target: T, source: U): T & U;\n    assign<T extends {}, U, V>(target: T, source1: U, source2: V): T & U & V;\n    assign<T extends {}, U, V, W>(target: T, source1: U, source2: V, source3: W): T & U & V & W;\n    assign(target: object, ...sources: any[]): any;\n    getOwnPropertySymbols(o: any): symbol[];\n    keys(o: {}): string[];\n    is(value1: any, value2: any): boolean;\n    setPrototypeOf(o: any, proto: object | null): any;\n}\ninterface ReadonlyArray<T> {\n    find<S extends T>(predicate: (value: T, index: number, obj: readonly T[]) => value is S, thisArg?: any): S | undefined;\n    find(predicate: (value: T, index: number, obj: readonly T[]) => unknown, thisArg?: any): T | undefined;\n    findIndex(predicate: (value: T, index: number, obj: readonly T[]) => unknown, thisArg?: any): number;\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string;\n}\ninterface RegExp {\n    readonly flags: string;\n    readonly sticky: boolean;\n    readonly unicode: boolean;\n}\ninterface RegExpConstructor {\n    new (pattern: RegExp | string, flags?: string): RegExp;\n    (pattern: RegExp | string, flags?: string): RegExp;\n}\ninterface String {\n    codePointAt(pos: number): number | undefined;\n    includes(searchString: string, position?: number): boolean;\n    endsWith(searchString: string, endPosition?: number): boolean;\n    normalize(form: \"NFC\" | \"NFD\" | \"NFKC\" | \"NFKD\"): string;\n    normalize(form?: string): string;\n    repeat(count: number): string;\n    startsWith(searchString: string, position?: number): boolean;\n    anchor(name: string): string;\n    big(): string;\n    blink(): string;\n    bold(): string;\n    fixed(): string;\n    fontcolor(color: string): string;\n    fontsize(size: number): string;\n    fontsize(size: string): string;\n    italics(): string;\n    link(url: string): string;\n    small(): string;\n    strike(): string;\n    sub(): string;\n    sup(): string;\n}\ninterface StringConstructor {\n    fromCodePoint(...codePoints: number[]): string;\n    raw(template: { raw: readonly string[] | ArrayLike<string>; }, ...substitutions: any[]): string;\n}\ninterface Int8Array<TArrayBuffer extends ArrayBufferLike> {\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions): string;\n}\ninterface Uint8Array<TArrayBuffer extends ArrayBufferLike> {\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions): string;\n}\ninterface Uint8ClampedArray<TArrayBuffer extends ArrayBufferLike> {\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions): string;\n}\ninterface Int16Array<TArrayBuffer extends ArrayBufferLike> {\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions): string;\n}\ninterface Uint16Array<TArrayBuffer extends ArrayBufferLike> {\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions): string;\n}\ninterface Int32Array<TArrayBuffer extends ArrayBufferLike> {\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions): string;\n}\ninterface Uint32Array<TArrayBuffer extends ArrayBufferLike> {\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions): string;\n}\ninterface Float32Array<TArrayBuffer extends ArrayBufferLike> {\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions): string;\n}\ninterface Float64Array<TArrayBuffer extends ArrayBufferLike> {\n    toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions): string;\n}\n","lib.es2015.collection.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface Map<K, V> {\n    clear(): void;\n    delete(key: K): boolean;\n    forEach(callbackfn: (value: V, key: K, map: Map<K, V>) => void, thisArg?: any): void;\n    get(key: K): V | undefined;\n    has(key: K): boolean;\n    set(key: K, value: V): this;\n    readonly size: number;\n}\ninterface MapConstructor {\n    new (): Map<any, any>;\n    new <K, V>(entries?: readonly (readonly [K, V])[] | null): Map<K, V>;\n    readonly prototype: Map<any, any>;\n}\ndeclare var Map: MapConstructor;\ninterface ReadonlyMap<K, V> {\n    forEach(callbackfn: (value: V, key: K, map: ReadonlyMap<K, V>) => void, thisArg?: any): void;\n    get(key: K): V | undefined;\n    has(key: K): boolean;\n    readonly size: number;\n}\ninterface WeakMap<K extends WeakKey, V> {\n    delete(key: K): boolean;\n    get(key: K): V | undefined;\n    has(key: K): boolean;\n    set(key: K, value: V): this;\n}\ninterface WeakMapConstructor {\n    new <K extends WeakKey = WeakKey, V = any>(entries?: readonly (readonly [K, V])[] | null): WeakMap<K, V>;\n    readonly prototype: WeakMap<WeakKey, any>;\n}\ndeclare var WeakMap: WeakMapConstructor;\ninterface Set<T> {\n    add(value: T): this;\n    clear(): void;\n    delete(value: T): boolean;\n    forEach(callbackfn: (value: T, value2: T, set: Set<T>) => void, thisArg?: any): void;\n    has(value: T): boolean;\n    readonly size: number;\n}\ninterface SetConstructor {\n    new <T = any>(values?: readonly T[] | null): Set<T>;\n    readonly prototype: Set<any>;\n}\ndeclare var Set: SetConstructor;\ninterface ReadonlySet<T> {\n    forEach(callbackfn: (value: T, value2: T, set: ReadonlySet<T>) => void, thisArg?: any): void;\n    has(value: T): boolean;\n    readonly size: number;\n}\ninterface WeakSet<T extends WeakKey> {\n    add(value: T): this;\n    delete(value: T): boolean;\n    has(value: T): boolean;\n}\ninterface WeakSetConstructor {\n    new <T extends WeakKey = WeakKey>(values?: readonly T[] | null): WeakSet<T>;\n    readonly prototype: WeakSet<WeakKey>;\n}\ndeclare var WeakSet: WeakSetConstructor;\n","lib.es2015.iterable.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2015.symbol\" />\ninterface SymbolConstructor {\n    readonly iterator: unique symbol;\n}\ninterface IteratorYieldResult<TYield> {\n    done?: false;\n    value: TYield;\n}\ninterface IteratorReturnResult<TReturn> {\n    done: true;\n    value: TReturn;\n}\ntype IteratorResult<T, TReturn = any> = IteratorYieldResult<T> | IteratorReturnResult<TReturn>;\ninterface Iterator<T, TReturn = any, TNext = any> {\n    next(...[value]: [] | [TNext]): IteratorResult<T, TReturn>;\n    return?(value?: TReturn): IteratorResult<T, TReturn>;\n    throw?(e?: any): IteratorResult<T, TReturn>;\n}\ninterface Iterable<T, TReturn = any, TNext = any> {\n    [Symbol.iterator](): Iterator<T, TReturn, TNext>;\n}\ninterface IterableIterator<T, TReturn = any, TNext = any> extends Iterator<T, TReturn, TNext> {\n    [Symbol.iterator](): IterableIterator<T, TReturn, TNext>;\n}\ninterface IteratorObject<T, TReturn = unknown, TNext = unknown> extends Iterator<T, TReturn, TNext> {\n    [Symbol.iterator](): IteratorObject<T, TReturn, TNext>;\n}\ntype BuiltinIteratorReturn = intrinsic;\ninterface ArrayIterator<T> extends IteratorObject<T, BuiltinIteratorReturn, unknown> {\n    [Symbol.iterator](): ArrayIterator<T>;\n}\ninterface Array<T> {\n    [Symbol.iterator](): ArrayIterator<T>;\n    entries(): ArrayIterator<[number, T]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<T>;\n}\ninterface ArrayConstructor {\n    from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];\n    from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];\n}\ninterface ReadonlyArray<T> {\n    [Symbol.iterator](): ArrayIterator<T>;\n    entries(): ArrayIterator<[number, T]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<T>;\n}\ninterface IArguments {\n    [Symbol.iterator](): ArrayIterator<any>;\n}\ninterface MapIterator<T> extends IteratorObject<T, BuiltinIteratorReturn, unknown> {\n    [Symbol.iterator](): MapIterator<T>;\n}\ninterface Map<K, V> {\n    [Symbol.iterator](): MapIterator<[K, V]>;\n    entries(): MapIterator<[K, V]>;\n    keys(): MapIterator<K>;\n    values(): MapIterator<V>;\n}\ninterface ReadonlyMap<K, V> {\n    [Symbol.iterator](): MapIterator<[K, V]>;\n    entries(): MapIterator<[K, V]>;\n    keys(): MapIterator<K>;\n    values(): MapIterator<V>;\n}\ninterface MapConstructor {\n    new (): Map<any, any>;\n    new <K, V>(iterable?: Iterable<readonly [K, V]> | null): Map<K, V>;\n}\ninterface WeakMap<K extends WeakKey, V> {}\ninterface WeakMapConstructor {\n    new <K extends WeakKey, V>(iterable: Iterable<readonly [K, V]>): WeakMap<K, V>;\n}\ninterface SetIterator<T> extends IteratorObject<T, BuiltinIteratorReturn, unknown> {\n    [Symbol.iterator](): SetIterator<T>;\n}\ninterface Set<T> {\n    [Symbol.iterator](): SetIterator<T>;\n    entries(): SetIterator<[T, T]>;\n    keys(): SetIterator<T>;\n    values(): SetIterator<T>;\n}\ninterface ReadonlySet<T> {\n    [Symbol.iterator](): SetIterator<T>;\n    entries(): SetIterator<[T, T]>;\n    keys(): SetIterator<T>;\n    values(): SetIterator<T>;\n}\ninterface SetConstructor {\n    new <T>(iterable?: Iterable<T> | null): Set<T>;\n}\ninterface WeakSet<T extends WeakKey> {}\ninterface WeakSetConstructor {\n    new <T extends WeakKey = WeakKey>(iterable: Iterable<T>): WeakSet<T>;\n}\ninterface Promise<T> {}\ninterface PromiseConstructor {\n    all<T>(values: Iterable<T | PromiseLike<T>>): Promise<Awaited<T>[]>;\n    race<T>(values: Iterable<T | PromiseLike<T>>): Promise<Awaited<T>>;\n}\ninterface StringIterator<T> extends IteratorObject<T, BuiltinIteratorReturn, unknown> {\n    [Symbol.iterator](): StringIterator<T>;\n}\ninterface String {\n    [Symbol.iterator](): StringIterator<string>;\n}\ninterface Int8Array<TArrayBuffer extends ArrayBufferLike> {\n    [Symbol.iterator](): ArrayIterator<number>;\n    entries(): ArrayIterator<[number, number]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<number>;\n}\ninterface Int8ArrayConstructor {\n    new (elements: Iterable<number>): Int8Array<ArrayBuffer>;\n    from(elements: Iterable<number>): Int8Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => number, thisArg?: any): Int8Array<ArrayBuffer>;\n}\ninterface Uint8Array<TArrayBuffer extends ArrayBufferLike> {\n    [Symbol.iterator](): ArrayIterator<number>;\n    entries(): ArrayIterator<[number, number]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<number>;\n}\ninterface Uint8ArrayConstructor {\n    new (elements: Iterable<number>): Uint8Array<ArrayBuffer>;\n    from(elements: Iterable<number>): Uint8Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => number, thisArg?: any): Uint8Array<ArrayBuffer>;\n}\ninterface Uint8ClampedArray<TArrayBuffer extends ArrayBufferLike> {\n    [Symbol.iterator](): ArrayIterator<number>;\n    entries(): ArrayIterator<[number, number]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<number>;\n}\ninterface Uint8ClampedArrayConstructor {\n    new (elements: Iterable<number>): Uint8ClampedArray<ArrayBuffer>;\n    from(elements: Iterable<number>): Uint8ClampedArray<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => number, thisArg?: any): Uint8ClampedArray<ArrayBuffer>;\n}\ninterface Int16Array<TArrayBuffer extends ArrayBufferLike> {\n    [Symbol.iterator](): ArrayIterator<number>;\n    entries(): ArrayIterator<[number, number]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<number>;\n}\ninterface Int16ArrayConstructor {\n    new (elements: Iterable<number>): Int16Array<ArrayBuffer>;\n    from(elements: Iterable<number>): Int16Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => number, thisArg?: any): Int16Array<ArrayBuffer>;\n}\ninterface Uint16Array<TArrayBuffer extends ArrayBufferLike> {\n    [Symbol.iterator](): ArrayIterator<number>;\n    entries(): ArrayIterator<[number, number]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<number>;\n}\ninterface Uint16ArrayConstructor {\n    new (elements: Iterable<number>): Uint16Array<ArrayBuffer>;\n    from(elements: Iterable<number>): Uint16Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => number, thisArg?: any): Uint16Array<ArrayBuffer>;\n}\ninterface Int32Array<TArrayBuffer extends ArrayBufferLike> {\n    [Symbol.iterator](): ArrayIterator<number>;\n    entries(): ArrayIterator<[number, number]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<number>;\n}\ninterface Int32ArrayConstructor {\n    new (elements: Iterable<number>): Int32Array<ArrayBuffer>;\n    from(elements: Iterable<number>): Int32Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => number, thisArg?: any): Int32Array<ArrayBuffer>;\n}\ninterface Uint32Array<TArrayBuffer extends ArrayBufferLike> {\n    [Symbol.iterator](): ArrayIterator<number>;\n    entries(): ArrayIterator<[number, number]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<number>;\n}\ninterface Uint32ArrayConstructor {\n    new (elements: Iterable<number>): Uint32Array<ArrayBuffer>;\n    from(elements: Iterable<number>): Uint32Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => number, thisArg?: any): Uint32Array<ArrayBuffer>;\n}\ninterface Float32Array<TArrayBuffer extends ArrayBufferLike> {\n    [Symbol.iterator](): ArrayIterator<number>;\n    entries(): ArrayIterator<[number, number]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<number>;\n}\ninterface Float32ArrayConstructor {\n    new (elements: Iterable<number>): Float32Array<ArrayBuffer>;\n    from(elements: Iterable<number>): Float32Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => number, thisArg?: any): Float32Array<ArrayBuffer>;\n}\ninterface Float64Array<TArrayBuffer extends ArrayBufferLike> {\n    [Symbol.iterator](): ArrayIterator<number>;\n    entries(): ArrayIterator<[number, number]>;\n    keys(): ArrayIterator<number>;\n    values(): ArrayIterator<number>;\n}\ninterface Float64ArrayConstructor {\n    new (elements: Iterable<number>): Float64Array<ArrayBuffer>;\n    from(elements: Iterable<number>): Float64Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => number, thisArg?: any): Float64Array<ArrayBuffer>;\n}\n","lib.es2015.symbol.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface SymbolConstructor {\n    readonly prototype: Symbol;\n    (description?: string | number): symbol;\n    for(key: string): symbol;\n    keyFor(sym: symbol): string | undefined;\n}\ndeclare var Symbol: SymbolConstructor;\n","lib.es2015.generator.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2015.iterable\" />\ninterface Generator<T = unknown, TReturn = any, TNext = any> extends IteratorObject<T, TReturn, TNext> {\n    next(...[value]: [] | [TNext]): IteratorResult<T, TReturn>;\n    return(value: TReturn): IteratorResult<T, TReturn>;\n    throw(e: any): IteratorResult<T, TReturn>;\n    [Symbol.iterator](): Generator<T, TReturn, TNext>;\n}\ninterface GeneratorFunction {\n    new (...args: any[]): Generator;\n    (...args: any[]): Generator;\n    readonly length: number;\n    readonly name: string;\n    readonly prototype: Generator;\n}\ninterface GeneratorFunctionConstructor {\n    new (...args: string[]): GeneratorFunction;\n    (...args: string[]): GeneratorFunction;\n    readonly length: number;\n    readonly name: string;\n    readonly prototype: GeneratorFunction;\n}\n","lib.es2015.promise.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface PromiseConstructor {\n    readonly prototype: Promise<any>;\n    new <T>(executor: (resolve: (value: T | PromiseLike<T>) => void, reject: (reason?: any) => void) => void): Promise<T>;\n    all<T extends readonly unknown[] | []>(values: T): Promise<{ -readonly [P in keyof T]: Awaited<T[P]>; }>;\n    race<T extends readonly unknown[] | []>(values: T): Promise<Awaited<T[number]>>;\n    reject<T = never>(reason?: any): Promise<T>;\n    resolve(): Promise<void>;\n    resolve<T>(value: T): Promise<Awaited<T>>;\n    resolve<T>(value: T | PromiseLike<T>): Promise<Awaited<T>>;\n}\ndeclare var Promise: PromiseConstructor;\n","lib.es2015.proxy.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface ProxyHandler<T extends object> {\n    apply?(target: T, thisArg: any, argArray: any[]): any;\n    construct?(target: T, argArray: any[], newTarget: Function): object;\n    defineProperty?(target: T, property: string | symbol, attributes: PropertyDescriptor): boolean;\n    deleteProperty?(target: T, p: string | symbol): boolean;\n    get?(target: T, p: string | symbol, receiver: any): any;\n    getOwnPropertyDescriptor?(target: T, p: string | symbol): PropertyDescriptor | undefined;\n    getPrototypeOf?(target: T): object | null;\n    has?(target: T, p: string | symbol): boolean;\n    isExtensible?(target: T): boolean;\n    ownKeys?(target: T): ArrayLike<string | symbol>;\n    preventExtensions?(target: T): boolean;\n    set?(target: T, p: string | symbol, newValue: any, receiver: any): boolean;\n    setPrototypeOf?(target: T, v: object | null): boolean;\n}\ninterface ProxyConstructor {\n    revocable<T extends object>(target: T, handler: ProxyHandler<T>): { proxy: T; revoke: () => void; };\n    new <T extends object>(target: T, handler: ProxyHandler<T>): T;\n}\ndeclare var Proxy: ProxyConstructor;\n","lib.es2015.reflect.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ndeclare namespace Reflect {\n    function apply<T, A extends readonly any[], R>(\n        target: (this: T, ...args: A) => R,\n        thisArgument: T,\n        argumentsList: Readonly<A>,\n    ): R;\n    function apply(target: Function, thisArgument: any, argumentsList: ArrayLike<any>): any;\n    function construct<A extends readonly any[], R>(\n        target: new (...args: A) => R,\n        argumentsList: Readonly<A>,\n        newTarget?: new (...args: any) => any,\n    ): R;\n    function construct(target: Function, argumentsList: ArrayLike<any>, newTarget?: Function): any;\n    function defineProperty(target: object, propertyKey: PropertyKey, attributes: PropertyDescriptor & ThisType<any>): boolean;\n    function deleteProperty(target: object, propertyKey: PropertyKey): boolean;\n    function get<T extends object, P extends PropertyKey>(\n        target: T,\n        propertyKey: P,\n        receiver?: unknown,\n    ): P extends keyof T ? T[P] : any;\n    function getOwnPropertyDescriptor<T extends object, P extends PropertyKey>(\n        target: T,\n        propertyKey: P,\n    ): TypedPropertyDescriptor<P extends keyof T ? T[P] : any> | undefined;\n    function getPrototypeOf(target: object): object | null;\n    function has(target: object, propertyKey: PropertyKey): boolean;\n    function isExtensible(target: object): boolean;\n    function ownKeys(target: object): (string | symbol)[];\n    function preventExtensions(target: object): boolean;\n    function set<T extends object, P extends PropertyKey>(\n        target: T,\n        propertyKey: P,\n        value: P extends keyof T ? T[P] : any,\n        receiver?: any,\n    ): boolean;\n    function set(target: object, propertyKey: PropertyKey, value: any, receiver?: any): boolean;\n    function setPrototypeOf(target: object, proto: object | null): boolean;\n}\n","lib.es2015.symbol.wellknown.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2015.symbol\" />\ninterface SymbolConstructor {\n    readonly hasInstance: unique symbol;\n    readonly isConcatSpreadable: unique symbol;\n    readonly match: unique symbol;\n    readonly replace: unique symbol;\n    readonly search: unique symbol;\n    readonly species: unique symbol;\n    readonly split: unique symbol;\n    readonly toPrimitive: unique symbol;\n    readonly toStringTag: unique symbol;\n    readonly unscopables: unique symbol;\n}\ninterface Symbol {\n    [Symbol.toPrimitive](hint: string): symbol;\n    readonly [Symbol.toStringTag]: string;\n}\ninterface Array<T> {\n    readonly [Symbol.unscopables]: {\n        [K in keyof any[]]?: boolean;\n    };\n}\ninterface ReadonlyArray<T> {\n    readonly [Symbol.unscopables]: {\n        [K in keyof readonly any[]]?: boolean;\n    };\n}\ninterface Date {\n    [Symbol.toPrimitive](hint: \"default\"): string;\n    [Symbol.toPrimitive](hint: \"string\"): string;\n    [Symbol.toPrimitive](hint: \"number\"): number;\n    [Symbol.toPrimitive](hint: string): string | number;\n}\ninterface Map<K, V> {\n    readonly [Symbol.toStringTag]: string;\n}\ninterface WeakMap<K extends WeakKey, V> {\n    readonly [Symbol.toStringTag]: string;\n}\ninterface Set<T> {\n    readonly [Symbol.toStringTag]: string;\n}\ninterface WeakSet<T extends WeakKey> {\n    readonly [Symbol.toStringTag]: string;\n}\ninterface JSON {\n    readonly [Symbol.toStringTag]: string;\n}\ninterface Function {\n    [Symbol.hasInstance](value: any): boolean;\n}\ninterface GeneratorFunction {\n    readonly [Symbol.toStringTag]: string;\n}\ninterface Math {\n    readonly [Symbol.toStringTag]: string;\n}\ninterface Promise<T> {\n    readonly [Symbol.toStringTag]: string;\n}\ninterface PromiseConstructor {\n    readonly [Symbol.species]: PromiseConstructor;\n}\ninterface RegExp {\n    [Symbol.match](string: string): RegExpMatchArray | null;\n    [Symbol.replace](string: string, replaceValue: string): string;\n    [Symbol.replace](string: string, replacer: (substring: string, ...args: any[]) => string): string;\n    [Symbol.search](string: string): number;\n    [Symbol.split](string: string, limit?: number): string[];\n}\ninterface RegExpConstructor {\n    readonly [Symbol.species]: RegExpConstructor;\n}\ninterface String {\n    match(matcher: { [Symbol.match](string: string): RegExpMatchArray | null; }): RegExpMatchArray | null;\n    replace(searchValue: { [Symbol.replace](string: string, replaceValue: string): string; }, replaceValue: string): string;\n    replace(searchValue: { [Symbol.replace](string: string, replacer: (substring: string, ...args: any[]) => string): string; }, replacer: (substring: string, ...args: any[]) => string): string;\n    search(searcher: { [Symbol.search](string: string): number; }): number;\n    split(splitter: { [Symbol.split](string: string, limit?: number): string[]; }, limit?: number): string[];\n}\ninterface ArrayBuffer {\n    readonly [Symbol.toStringTag]: \"ArrayBuffer\";\n}\ninterface DataView<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: string;\n}\ninterface Int8Array<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: \"Int8Array\";\n}\ninterface Uint8Array<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: \"Uint8Array\";\n}\ninterface Uint8ClampedArray<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: \"Uint8ClampedArray\";\n}\ninterface Int16Array<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: \"Int16Array\";\n}\ninterface Uint16Array<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: \"Uint16Array\";\n}\ninterface Int32Array<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: \"Int32Array\";\n}\ninterface Uint32Array<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: \"Uint32Array\";\n}\ninterface Float32Array<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: \"Float32Array\";\n}\ninterface Float64Array<TArrayBuffer extends ArrayBufferLike> {\n    readonly [Symbol.toStringTag]: \"Float64Array\";\n}\ninterface ArrayConstructor {\n    readonly [Symbol.species]: ArrayConstructor;\n}\ninterface MapConstructor {\n    readonly [Symbol.species]: MapConstructor;\n}\ninterface SetConstructor {\n    readonly [Symbol.species]: SetConstructor;\n}\ninterface ArrayBufferConstructor {\n    readonly [Symbol.species]: ArrayBufferConstructor;\n}\n","lib.es2016.array.include.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface Array<T> {\n    includes(searchElement: T, fromIndex?: number): boolean;\n}\ninterface ReadonlyArray<T> {\n    includes(searchElement: T, fromIndex?: number): boolean;\n}\ninterface Int8Array<TArrayBuffer extends ArrayBufferLike> {\n    includes(searchElement: number, fromIndex?: number): boolean;\n}\ninterface Uint8Array<TArrayBuffer extends ArrayBufferLike> {\n    includes(searchElement: number, fromIndex?: number): boolean;\n}\ninterface Uint8ClampedArray<TArrayBuffer extends ArrayBufferLike> {\n    includes(searchElement: number, fromIndex?: number): boolean;\n}\ninterface Int16Array<TArrayBuffer extends ArrayBufferLike> {\n    includes(searchElement: number, fromIndex?: number): boolean;\n}\ninterface Uint16Array<TArrayBuffer extends ArrayBufferLike> {\n    includes(searchElement: number, fromIndex?: number): boolean;\n}\ninterface Int32Array<TArrayBuffer extends ArrayBufferLike> {\n    includes(searchElement: number, fromIndex?: number): boolean;\n}\ninterface Uint32Array<TArrayBuffer extends ArrayBufferLike> {\n    includes(searchElement: number, fromIndex?: number): boolean;\n}\ninterface Float32Array<TArrayBuffer extends ArrayBufferLike> {\n    includes(searchElement: number, fromIndex?: number): boolean;\n}\ninterface Float64Array<TArrayBuffer extends ArrayBufferLike> {\n    includes(searchElement: number, fromIndex?: number): boolean;\n}\n","lib.es2016.intl.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ndeclare namespace Intl {\n    function getCanonicalLocales(locale?: string | readonly string[]): string[];\n}\n","lib.es2017.arraybuffer.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface ArrayBufferConstructor {\n    new (): ArrayBuffer;\n}\n","lib.es2017.date.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface DateConstructor {\n    UTC(year: number, monthIndex?: number, date?: number, hours?: number, minutes?: number, seconds?: number, ms?: number): number;\n}\n","lib.es2017.intl.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ndeclare namespace Intl {\n    interface DateTimeFormatPartTypesRegistry {\n        day: any;\n        dayPeriod: any;\n        era: any;\n        hour: any;\n        literal: any;\n        minute: any;\n        month: any;\n        second: any;\n        timeZoneName: any;\n        weekday: any;\n        year: any;\n    }\n    type DateTimeFormatPartTypes = keyof DateTimeFormatPartTypesRegistry;\n    interface DateTimeFormatPart {\n        type: DateTimeFormatPartTypes;\n        value: string;\n    }\n    interface DateTimeFormat {\n        formatToParts(date?: Date | number): DateTimeFormatPart[];\n    }\n}\n","lib.es2017.object.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface ObjectConstructor {\n    values<T>(o: { [s: string]: T; } | ArrayLike<T>): T[];\n    values(o: {}): any[];\n    entries<T>(o: { [s: string]: T; } | ArrayLike<T>): [string, T][];\n    entries(o: {}): [string, any][];\n    getOwnPropertyDescriptors<T>(o: T): { [P in keyof T]: TypedPropertyDescriptor<T[P]>; } & { [x: string]: PropertyDescriptor; };\n}\n","lib.es2017.sharedmemory.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2015.symbol\" />\n/// <reference lib=\"es2015.symbol.wellknown\" />\ninterface SharedArrayBuffer {\n    readonly byteLength: number;\n    slice(begin?: number, end?: number): SharedArrayBuffer;\n    readonly [Symbol.toStringTag]: \"SharedArrayBuffer\";\n}\ninterface SharedArrayBufferConstructor {\n    readonly prototype: SharedArrayBuffer;\n    new (byteLength?: number): SharedArrayBuffer;\n    readonly [Symbol.species]: SharedArrayBufferConstructor;\n}\ndeclare var SharedArrayBuffer: SharedArrayBufferConstructor;\ninterface ArrayBufferTypes {\n    SharedArrayBuffer: SharedArrayBuffer;\n}\ninterface Atomics {\n    add(typedArray: Int8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | Int16Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | Int32Array<ArrayBufferLike> | Uint32Array<ArrayBufferLike>, index: number, value: number): number;\n    and(typedArray: Int8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | Int16Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | Int32Array<ArrayBufferLike> | Uint32Array<ArrayBufferLike>, index: number, value: number): number;\n    compareExchange(typedArray: Int8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | Int16Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | Int32Array<ArrayBufferLike> | Uint32Array<ArrayBufferLike>, index: number, expectedValue: number, replacementValue: number): number;\n    exchange(typedArray: Int8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | Int16Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | Int32Array<ArrayBufferLike> | Uint32Array<ArrayBufferLike>, index: number, value: number): number;\n    isLockFree(size: number): boolean;\n    load(typedArray: Int8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | Int16Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | Int32Array<ArrayBufferLike> | Uint32Array<ArrayBufferLike>, index: number): number;\n    or(typedArray: Int8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | Int16Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | Int32Array<ArrayBufferLike> | Uint32Array<ArrayBufferLike>, index: number, value: number): number;\n    store(typedArray: Int8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | Int16Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | Int32Array<ArrayBufferLike> | Uint32Array<ArrayBufferLike>, index: number, value: number): number;\n    sub(typedArray: Int8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | Int16Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | Int32Array<ArrayBufferLike> | Uint32Array<ArrayBufferLike>, index: number, value: number): number;\n    wait(typedArray: Int32Array<ArrayBufferLike>, index: number, value: number, timeout?: number): \"ok\" | \"not-equal\" | \"timed-out\";\n    notify(typedArray: Int32Array<ArrayBufferLike>, index: number, count?: number): number;\n    xor(typedArray: Int8Array<ArrayBufferLike> | Uint8Array<ArrayBufferLike> | Int16Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | Int32Array<ArrayBufferLike> | Uint32Array<ArrayBufferLike>, index: number, value: number): number;\n    readonly [Symbol.toStringTag]: \"Atomics\";\n}\ndeclare var Atomics: Atomics;\n","lib.es2017.string.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface String {\n    padStart(maxLength: number, fillString?: string): string;\n    padEnd(maxLength: number, fillString?: string): string;\n}\n","lib.es2017.typedarrays.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface Int8ArrayConstructor {\n    new (): Int8Array<ArrayBuffer>;\n}\ninterface Uint8ArrayConstructor {\n    new (): Uint8Array<ArrayBuffer>;\n}\ninterface Uint8ClampedArrayConstructor {\n    new (): Uint8ClampedArray<ArrayBuffer>;\n}\ninterface Int16ArrayConstructor {\n    new (): Int16Array<ArrayBuffer>;\n}\ninterface Uint16ArrayConstructor {\n    new (): Uint16Array<ArrayBuffer>;\n}\ninterface Int32ArrayConstructor {\n    new (): Int32Array<ArrayBuffer>;\n}\ninterface Uint32ArrayConstructor {\n    new (): Uint32Array<ArrayBuffer>;\n}\ninterface Float32ArrayConstructor {\n    new (): Float32Array<ArrayBuffer>;\n}\ninterface Float64ArrayConstructor {\n    new (): Float64Array<ArrayBuffer>;\n}\n","lib.es2018.asynciterable.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2015.symbol\" />\n/// <reference lib=\"es2015.iterable\" />\ninterface SymbolConstructor {\n    readonly asyncIterator: unique symbol;\n}\ninterface AsyncIterator<T, TReturn = any, TNext = any> {\n    next(...[value]: [] | [TNext]): Promise<IteratorResult<T, TReturn>>;\n    return?(value?: TReturn | PromiseLike<TReturn>): Promise<IteratorResult<T, TReturn>>;\n    throw?(e?: any): Promise<IteratorResult<T, TReturn>>;\n}\ninterface AsyncIterable<T, TReturn = any, TNext = any> {\n    [Symbol.asyncIterator](): AsyncIterator<T, TReturn, TNext>;\n}\ninterface AsyncIterableIterator<T, TReturn = any, TNext = any> extends AsyncIterator<T, TReturn, TNext> {\n    [Symbol.asyncIterator](): AsyncIterableIterator<T, TReturn, TNext>;\n}\ninterface AsyncIteratorObject<T, TReturn = unknown, TNext = unknown> extends AsyncIterator<T, TReturn, TNext> {\n    [Symbol.asyncIterator](): AsyncIteratorObject<T, TReturn, TNext>;\n}\n","lib.es2018.asyncgenerator.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2018.asynciterable\" />\ninterface AsyncGenerator<T = unknown, TReturn = any, TNext = any> extends AsyncIteratorObject<T, TReturn, TNext> {\n    next(...[value]: [] | [TNext]): Promise<IteratorResult<T, TReturn>>;\n    return(value: TReturn | PromiseLike<TReturn>): Promise<IteratorResult<T, TReturn>>;\n    throw(e: any): Promise<IteratorResult<T, TReturn>>;\n    [Symbol.asyncIterator](): AsyncGenerator<T, TReturn, TNext>;\n}\ninterface AsyncGeneratorFunction {\n    new (...args: any[]): AsyncGenerator;\n    (...args: any[]): AsyncGenerator;\n    readonly length: number;\n    readonly name: string;\n    readonly prototype: AsyncGenerator;\n}\ninterface AsyncGeneratorFunctionConstructor {\n    new (...args: string[]): AsyncGeneratorFunction;\n    (...args: string[]): AsyncGeneratorFunction;\n    readonly length: number;\n    readonly name: string;\n    readonly prototype: AsyncGeneratorFunction;\n}\n","lib.es2018.promise.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface Promise<T> {\n    finally(onfinally?: (() => void) | undefined | null): Promise<T>;\n}\n","lib.es2018.regexp.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface RegExpMatchArray {\n    groups?: {\n        [key: string]: string;\n    };\n}\ninterface RegExpExecArray {\n    groups?: {\n        [key: string]: string;\n    };\n}\ninterface RegExp {\n    readonly dotAll: boolean;\n}\n","lib.es2018.intl.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ndeclare namespace Intl {\n    type LDMLPluralRule = \"zero\" | \"one\" | \"two\" | \"few\" | \"many\" | \"other\";\n    type PluralRuleType = \"cardinal\" | \"ordinal\";\n    interface PluralRulesOptions {\n        localeMatcher?: \"lookup\" | \"best fit\" | undefined;\n        type?: PluralRuleType | undefined;\n        minimumIntegerDigits?: number | undefined;\n        minimumFractionDigits?: number | undefined;\n        maximumFractionDigits?: number | undefined;\n        minimumSignificantDigits?: number | undefined;\n        maximumSignificantDigits?: number | undefined;\n    }\n    interface ResolvedPluralRulesOptions {\n        locale: string;\n        pluralCategories: LDMLPluralRule[];\n        type: PluralRuleType;\n        minimumIntegerDigits: number;\n        minimumFractionDigits: number;\n        maximumFractionDigits: number;\n        minimumSignificantDigits?: number;\n        maximumSignificantDigits?: number;\n    }\n    interface PluralRules {\n        resolvedOptions(): ResolvedPluralRulesOptions;\n        select(n: number): LDMLPluralRule;\n    }\n    interface PluralRulesConstructor {\n        new (locales?: string | readonly string[], options?: PluralRulesOptions): PluralRules;\n        (locales?: string | readonly string[], options?: PluralRulesOptions): PluralRules;\n        supportedLocalesOf(locales: string | readonly string[], options?: { localeMatcher?: \"lookup\" | \"best fit\"; }): string[];\n    }\n    const PluralRules: PluralRulesConstructor;\n    interface NumberFormatPartTypeRegistry {\n        literal: never;\n        nan: never;\n        infinity: never;\n        percent: never;\n        integer: never;\n        group: never;\n        decimal: never;\n        fraction: never;\n        plusSign: never;\n        minusSign: never;\n        percentSign: never;\n        currency: never;\n    }\n    type NumberFormatPartTypes = keyof NumberFormatPartTypeRegistry;\n    interface NumberFormatPart {\n        type: NumberFormatPartTypes;\n        value: string;\n    }\n    interface NumberFormat {\n        formatToParts(number?: number | bigint): NumberFormatPart[];\n    }\n}\n","lib.es2019.array.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ntype FlatArray<Arr, Depth extends number> = {\n    done: Arr;\n    recur: Arr extends ReadonlyArray<infer InnerArr> ? FlatArray<InnerArr, [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20][Depth]>\n        : Arr;\n}[Depth extends -1 ? \"done\" : \"recur\"];\ninterface ReadonlyArray<T> {\n    flatMap<U, This = undefined>(\n        callback: (this: This, value: T, index: number, array: T[]) => U | ReadonlyArray<U>,\n        thisArg?: This,\n    ): U[];\n    flat<A, D extends number = 1>(\n        this: A,\n        depth?: D,\n    ): FlatArray<A, D>[];\n}\ninterface Array<T> {\n    flatMap<U, This = undefined>(\n        callback: (this: This, value: T, index: number, array: T[]) => U | ReadonlyArray<U>,\n        thisArg?: This,\n    ): U[];\n    flat<A, D extends number = 1>(\n        this: A,\n        depth?: D,\n    ): FlatArray<A, D>[];\n}\n","lib.es2019.object.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2015.iterable\" />\ninterface ObjectConstructor {\n    fromEntries<T = any>(entries: Iterable<readonly [PropertyKey, T]>): { [k: string]: T; };\n    fromEntries(entries: Iterable<readonly any[]>): any;\n}\n","lib.es2019.string.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface String {\n    trimEnd(): string;\n    trimStart(): string;\n    trimLeft(): string;\n    trimRight(): string;\n}\n","lib.es2019.symbol.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface Symbol {\n    readonly description: string | undefined;\n}\n","lib.es2019.intl.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ndeclare namespace Intl {\n    interface DateTimeFormatPartTypesRegistry {\n        unknown: never;\n    }\n}\n","lib.es2020.bigint.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2020.intl\" />\ninterface BigIntToLocaleStringOptions {\n    localeMatcher?: string;\n    style?: string;\n    numberingSystem?: string;\n    unit?: string;\n    unitDisplay?: string;\n    currency?: string;\n    currencyDisplay?: string;\n    useGrouping?: boolean;\n    minimumIntegerDigits?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21;\n    minimumFractionDigits?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;\n    maximumFractionDigits?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;\n    minimumSignificantDigits?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21;\n    maximumSignificantDigits?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21;\n    notation?: string;\n    compactDisplay?: string;\n}\ninterface BigInt {\n    toString(radix?: number): string;\n    toLocaleString(locales?: Intl.LocalesArgument, options?: BigIntToLocaleStringOptions): string;\n    valueOf(): bigint;\n    readonly [Symbol.toStringTag]: \"BigInt\";\n}\ninterface BigIntConstructor {\n    (value: bigint | boolean | number | string): bigint;\n    readonly prototype: BigInt;\n    asIntN(bits: number, int: bigint): bigint;\n    asUintN(bits: number, int: bigint): bigint;\n}\ndeclare var BigInt: BigIntConstructor;\ninterface BigInt64Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    entries(): ArrayIterator<[number, bigint]>;\n    every(predicate: (value: bigint, index: number, array: BigInt64Array<TArrayBuffer>) => boolean, thisArg?: any): boolean;\n    fill(value: bigint, start?: number, end?: number): this;\n    filter(predicate: (value: bigint, index: number, array: BigInt64Array<TArrayBuffer>) => any, thisArg?: any): BigInt64Array<ArrayBuffer>;\n    find(predicate: (value: bigint, index: number, array: BigInt64Array<TArrayBuffer>) => boolean, thisArg?: any): bigint | undefined;\n    findIndex(predicate: (value: bigint, index: number, array: BigInt64Array<TArrayBuffer>) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: bigint, index: number, array: BigInt64Array<TArrayBuffer>) => void, thisArg?: any): void;\n    includes(searchElement: bigint, fromIndex?: number): boolean;\n    indexOf(searchElement: bigint, fromIndex?: number): number;\n    join(separator?: string): string;\n    keys(): ArrayIterator<number>;\n    lastIndexOf(searchElement: bigint, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: bigint, index: number, array: BigInt64Array<TArrayBuffer>) => bigint, thisArg?: any): BigInt64Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: bigint, currentValue: bigint, currentIndex: number, array: BigInt64Array<TArrayBuffer>) => bigint): bigint;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: bigint, currentIndex: number, array: BigInt64Array<TArrayBuffer>) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: bigint, currentValue: bigint, currentIndex: number, array: BigInt64Array<TArrayBuffer>) => bigint): bigint;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: bigint, currentIndex: number, array: BigInt64Array<TArrayBuffer>) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<bigint>, offset?: number): void;\n    slice(start?: number, end?: number): BigInt64Array<ArrayBuffer>;\n    some(predicate: (value: bigint, index: number, array: BigInt64Array<TArrayBuffer>) => boolean, thisArg?: any): boolean;\n    sort(compareFn?: (a: bigint, b: bigint) => number | bigint): this;\n    subarray(begin?: number, end?: number): BigInt64Array<TArrayBuffer>;\n    toLocaleString(locales?: string | string[], options?: Intl.NumberFormatOptions): string;\n    toString(): string;\n    valueOf(): BigInt64Array<TArrayBuffer>;\n    values(): ArrayIterator<bigint>;\n    [Symbol.iterator](): ArrayIterator<bigint>;\n    readonly [Symbol.toStringTag]: \"BigInt64Array\";\n    [index: number]: bigint;\n}\ninterface BigInt64ArrayConstructor {\n    readonly prototype: BigInt64Array<ArrayBufferLike>;\n    new (length?: number): BigInt64Array<ArrayBuffer>;\n    new (array: ArrayLike<bigint> | Iterable<bigint>): BigInt64Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): BigInt64Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): BigInt64Array<ArrayBuffer>;\n    new (array: ArrayLike<bigint> | ArrayBuffer): BigInt64Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: bigint[]): BigInt64Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<bigint>): BigInt64Array<ArrayBuffer>;\n    from<U>(arrayLike: ArrayLike<U>, mapfn: (v: U, k: number) => bigint, thisArg?: any): BigInt64Array<ArrayBuffer>;\n    from(elements: Iterable<bigint>): BigInt64Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => bigint, thisArg?: any): BigInt64Array<ArrayBuffer>;\n}\ndeclare var BigInt64Array: BigInt64ArrayConstructor;\ninterface BigUint64Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {\n    readonly BYTES_PER_ELEMENT: number;\n    readonly buffer: TArrayBuffer;\n    readonly byteLength: number;\n    readonly byteOffset: number;\n    copyWithin(target: number, start: number, end?: number): this;\n    entries(): ArrayIterator<[number, bigint]>;\n    every(predicate: (value: bigint, index: number, array: BigUint64Array<TArrayBuffer>) => boolean, thisArg?: any): boolean;\n    fill(value: bigint, start?: number, end?: number): this;\n    filter(predicate: (value: bigint, index: number, array: BigUint64Array<TArrayBuffer>) => any, thisArg?: any): BigUint64Array<ArrayBuffer>;\n    find(predicate: (value: bigint, index: number, array: BigUint64Array<TArrayBuffer>) => boolean, thisArg?: any): bigint | undefined;\n    findIndex(predicate: (value: bigint, index: number, array: BigUint64Array<TArrayBuffer>) => boolean, thisArg?: any): number;\n    forEach(callbackfn: (value: bigint, index: number, array: BigUint64Array<TArrayBuffer>) => void, thisArg?: any): void;\n    includes(searchElement: bigint, fromIndex?: number): boolean;\n    indexOf(searchElement: bigint, fromIndex?: number): number;\n    join(separator?: string): string;\n    keys(): ArrayIterator<number>;\n    lastIndexOf(searchElement: bigint, fromIndex?: number): number;\n    readonly length: number;\n    map(callbackfn: (value: bigint, index: number, array: BigUint64Array<TArrayBuffer>) => bigint, thisArg?: any): BigUint64Array<ArrayBuffer>;\n    reduce(callbackfn: (previousValue: bigint, currentValue: bigint, currentIndex: number, array: BigUint64Array<TArrayBuffer>) => bigint): bigint;\n    reduce<U>(callbackfn: (previousValue: U, currentValue: bigint, currentIndex: number, array: BigUint64Array<TArrayBuffer>) => U, initialValue: U): U;\n    reduceRight(callbackfn: (previousValue: bigint, currentValue: bigint, currentIndex: number, array: BigUint64Array<TArrayBuffer>) => bigint): bigint;\n    reduceRight<U>(callbackfn: (previousValue: U, currentValue: bigint, currentIndex: number, array: BigUint64Array<TArrayBuffer>) => U, initialValue: U): U;\n    reverse(): this;\n    set(array: ArrayLike<bigint>, offset?: number): void;\n    slice(start?: number, end?: number): BigUint64Array<ArrayBuffer>;\n    some(predicate: (value: bigint, index: number, array: BigUint64Array<TArrayBuffer>) => boolean, thisArg?: any): boolean;\n    sort(compareFn?: (a: bigint, b: bigint) => number | bigint): this;\n    subarray(begin?: number, end?: number): BigUint64Array<TArrayBuffer>;\n    toLocaleString(locales?: string | string[], options?: Intl.NumberFormatOptions): string;\n    toString(): string;\n    valueOf(): BigUint64Array<TArrayBuffer>;\n    values(): ArrayIterator<bigint>;\n    [Symbol.iterator](): ArrayIterator<bigint>;\n    readonly [Symbol.toStringTag]: \"BigUint64Array\";\n    [index: number]: bigint;\n}\ninterface BigUint64ArrayConstructor {\n    readonly prototype: BigUint64Array<ArrayBufferLike>;\n    new (length?: number): BigUint64Array<ArrayBuffer>;\n    new (array: ArrayLike<bigint> | Iterable<bigint>): BigUint64Array<ArrayBuffer>;\n    new <TArrayBuffer extends ArrayBufferLike = ArrayBuffer>(buffer: TArrayBuffer, byteOffset?: number, length?: number): BigUint64Array<TArrayBuffer>;\n    new (buffer: ArrayBuffer, byteOffset?: number, length?: number): BigUint64Array<ArrayBuffer>;\n    new (array: ArrayLike<bigint> | ArrayBuffer): BigUint64Array<ArrayBuffer>;\n    readonly BYTES_PER_ELEMENT: number;\n    of(...items: bigint[]): BigUint64Array<ArrayBuffer>;\n    from(arrayLike: ArrayLike<bigint>): BigUint64Array<ArrayBuffer>;\n    from<U>(arrayLike: ArrayLike<U>, mapfn: (v: U, k: number) => bigint, thisArg?: any): BigUint64Array<ArrayBuffer>;\n    from(elements: Iterable<bigint>): BigUint64Array<ArrayBuffer>;\n    from<T>(elements: Iterable<T>, mapfn?: (v: T, k: number) => bigint, thisArg?: any): BigUint64Array<ArrayBuffer>;\n}\ndeclare var BigUint64Array: BigUint64ArrayConstructor;\ninterface DataView<TArrayBuffer extends ArrayBufferLike> {\n    getBigInt64(byteOffset: number, littleEndian?: boolean): bigint;\n    getBigUint64(byteOffset: number, littleEndian?: boolean): bigint;\n    setBigInt64(byteOffset: number, value: bigint, littleEndian?: boolean): void;\n    setBigUint64(byteOffset: number, value: bigint, littleEndian?: boolean): void;\n}\ndeclare namespace Intl {\n    interface NumberFormat {\n        format(value: number | bigint): string;\n    }\n}\n","lib.es2020.intl.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2018.intl\" />\ndeclare namespace Intl {\n    type UnicodeBCP47LocaleIdentifier = string;\n    type RelativeTimeFormatUnit =\n        | \"year\"\n        | \"years\"\n        | \"quarter\"\n        | \"quarters\"\n        | \"month\"\n        | \"months\"\n        | \"week\"\n        | \"weeks\"\n        | \"day\"\n        | \"days\"\n        | \"hour\"\n        | \"hours\"\n        | \"minute\"\n        | \"minutes\"\n        | \"second\"\n        | \"seconds\";\n    type RelativeTimeFormatUnitSingular =\n        | \"year\"\n        | \"quarter\"\n        | \"month\"\n        | \"week\"\n        | \"day\"\n        | \"hour\"\n        | \"minute\"\n        | \"second\";\n    type RelativeTimeFormatLocaleMatcher = \"lookup\" | \"best fit\";\n    type RelativeTimeFormatNumeric = \"always\" | \"auto\";\n    type RelativeTimeFormatStyle = \"long\" | \"short\" | \"narrow\";\n    type LocalesArgument = UnicodeBCP47LocaleIdentifier | Locale | readonly (UnicodeBCP47LocaleIdentifier | Locale)[] | undefined;\n    interface RelativeTimeFormatOptions {\n        localeMatcher?: RelativeTimeFormatLocaleMatcher;\n        numeric?: RelativeTimeFormatNumeric;\n        style?: RelativeTimeFormatStyle;\n    }\n    interface ResolvedRelativeTimeFormatOptions {\n        locale: UnicodeBCP47LocaleIdentifier;\n        style: RelativeTimeFormatStyle;\n        numeric: RelativeTimeFormatNumeric;\n        numberingSystem: string;\n    }\n    type RelativeTimeFormatPart =\n        | {\n            type: \"literal\";\n            value: string;\n        }\n        | {\n            type: Exclude<NumberFormatPartTypes, \"literal\">;\n            value: string;\n            unit: RelativeTimeFormatUnitSingular;\n        };\n    interface RelativeTimeFormat {\n        format(value: number, unit: RelativeTimeFormatUnit): string;\n        formatToParts(value: number, unit: RelativeTimeFormatUnit): RelativeTimeFormatPart[];\n        resolvedOptions(): ResolvedRelativeTimeFormatOptions;\n    }\n    const RelativeTimeFormat: {\n        new (\n            locales?: LocalesArgument,\n            options?: RelativeTimeFormatOptions,\n        ): RelativeTimeFormat;\n        supportedLocalesOf(\n            locales?: LocalesArgument,\n            options?: RelativeTimeFormatOptions,\n        ): UnicodeBCP47LocaleIdentifier[];\n    };\n    interface NumberFormatOptionsStyleRegistry {\n        unit: never;\n    }\n    interface NumberFormatOptionsCurrencyDisplayRegistry {\n        narrowSymbol: never;\n    }\n    interface NumberFormatOptionsSignDisplayRegistry {\n        auto: never;\n        never: never;\n        always: never;\n        exceptZero: never;\n    }\n    type NumberFormatOptionsSignDisplay = keyof NumberFormatOptionsSignDisplayRegistry;\n    interface NumberFormatOptions {\n        numberingSystem?: string | undefined;\n        compactDisplay?: \"short\" | \"long\" | undefined;\n        notation?: \"standard\" | \"scientific\" | \"engineering\" | \"compact\" | undefined;\n        signDisplay?: NumberFormatOptionsSignDisplay | undefined;\n        unit?: string | undefined;\n        unitDisplay?: \"short\" | \"long\" | \"narrow\" | undefined;\n        currencySign?: \"standard\" | \"accounting\" | undefined;\n    }\n    interface ResolvedNumberFormatOptions {\n        compactDisplay?: \"short\" | \"long\";\n        notation: \"standard\" | \"scientific\" | \"engineering\" | \"compact\";\n        signDisplay: NumberFormatOptionsSignDisplay;\n        unit?: string;\n        unitDisplay?: \"short\" | \"long\" | \"narrow\";\n        currencySign?: \"standard\" | \"accounting\";\n    }\n    interface NumberFormatPartTypeRegistry {\n        compact: never;\n        exponentInteger: never;\n        exponentMinusSign: never;\n        exponentSeparator: never;\n        unit: never;\n        unknown: never;\n    }\n    interface DateTimeFormatOptions {\n        calendar?: string | undefined;\n        dayPeriod?: \"narrow\" | \"short\" | \"long\" | undefined;\n        numberingSystem?: string | undefined;\n        dateStyle?: \"full\" | \"long\" | \"medium\" | \"short\" | undefined;\n        timeStyle?: \"full\" | \"long\" | \"medium\" | \"short\" | undefined;\n        hourCycle?: \"h11\" | \"h12\" | \"h23\" | \"h24\" | undefined;\n    }\n    type LocaleHourCycleKey = \"h12\" | \"h23\" | \"h11\" | \"h24\";\n    type LocaleCollationCaseFirst = \"upper\" | \"lower\" | \"false\";\n    interface LocaleOptions {\n        baseName?: string;\n        calendar?: string;\n        caseFirst?: LocaleCollationCaseFirst;\n        collation?: string;\n        hourCycle?: LocaleHourCycleKey;\n        language?: string;\n        numberingSystem?: string;\n        numeric?: boolean;\n        region?: string;\n        script?: string;\n    }\n    interface Locale extends LocaleOptions {\n        baseName: string;\n        language: string;\n        maximize(): Locale;\n        minimize(): Locale;\n        toString(): UnicodeBCP47LocaleIdentifier;\n    }\n    const Locale: {\n        new (tag: UnicodeBCP47LocaleIdentifier | Locale, options?: LocaleOptions): Locale;\n    };\n    type DisplayNamesFallback =\n        | \"code\"\n        | \"none\";\n    type DisplayNamesType =\n        | \"language\"\n        | \"region\"\n        | \"script\"\n        | \"calendar\"\n        | \"dateTimeField\"\n        | \"currency\";\n    type DisplayNamesLanguageDisplay =\n        | \"dialect\"\n        | \"standard\";\n    interface DisplayNamesOptions {\n        localeMatcher?: RelativeTimeFormatLocaleMatcher;\n        style?: RelativeTimeFormatStyle;\n        type: DisplayNamesType;\n        languageDisplay?: DisplayNamesLanguageDisplay;\n        fallback?: DisplayNamesFallback;\n    }\n    interface ResolvedDisplayNamesOptions {\n        locale: UnicodeBCP47LocaleIdentifier;\n        style: RelativeTimeFormatStyle;\n        type: DisplayNamesType;\n        fallback: DisplayNamesFallback;\n        languageDisplay?: DisplayNamesLanguageDisplay;\n    }\n    interface DisplayNames {\n        of(code: string): string | undefined;\n        resolvedOptions(): ResolvedDisplayNamesOptions;\n    }\n    const DisplayNames: {\n        prototype: DisplayNames;\n        new (locales: LocalesArgument, options: DisplayNamesOptions): DisplayNames;\n        supportedLocalesOf(locales?: LocalesArgument, options?: { localeMatcher?: RelativeTimeFormatLocaleMatcher; }): UnicodeBCP47LocaleIdentifier[];\n    };\n    interface CollatorConstructor {\n        new (locales?: LocalesArgument, options?: CollatorOptions): Collator;\n        (locales?: LocalesArgument, options?: CollatorOptions): Collator;\n        supportedLocalesOf(locales: LocalesArgument, options?: CollatorOptions): string[];\n    }\n    interface DateTimeFormatConstructor {\n        new (locales?: LocalesArgument, options?: DateTimeFormatOptions): DateTimeFormat;\n        (locales?: LocalesArgument, options?: DateTimeFormatOptions): DateTimeFormat;\n        supportedLocalesOf(locales: LocalesArgument, options?: DateTimeFormatOptions): string[];\n    }\n    interface NumberFormatConstructor {\n        new (locales?: LocalesArgument, options?: NumberFormatOptions): NumberFormat;\n        (locales?: LocalesArgument, options?: NumberFormatOptions): NumberFormat;\n        supportedLocalesOf(locales: LocalesArgument, options?: NumberFormatOptions): string[];\n    }\n    interface PluralRulesConstructor {\n        new (locales?: LocalesArgument, options?: PluralRulesOptions): PluralRules;\n        (locales?: LocalesArgument, options?: PluralRulesOptions): PluralRules;\n        supportedLocalesOf(locales: LocalesArgument, options?: { localeMatcher?: \"lookup\" | \"best fit\"; }): string[];\n    }\n}\n","lib.es2020.date.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2020.intl\" />\ninterface Date {\n    toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string;\n    toLocaleDateString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string;\n    toLocaleTimeString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string;\n}\n","lib.es2020.number.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2020.intl\" />\ninterface Number {\n    toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.NumberFormatOptions): string;\n}\n","lib.es2020.promise.d.ts":"\n/// <reference no-default-lib=\"true\"/>\ninterface PromiseFulfilledResult<T> {\n    status: \"fulfilled\";\n    value: T;\n}\ninterface PromiseRejectedResult {\n    status: \"rejected\";\n    reason: any;\n}\ntype PromiseSettledResult<T> = PromiseFulfilledResult<T> | PromiseRejectedResult;\ninterface PromiseConstructor {\n    allSettled<T extends readonly unknown[] | []>(values: T): Promise<{ -readonly [P in keyof T]: PromiseSettledResult<Awaited<T[P]>>; }>;\n    allSettled<T>(values: Iterable<T | PromiseLike<T>>): Promise<PromiseSettledResult<Awaited<T>>[]>;\n}\n","lib.es2020.sharedmemory.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2020.bigint\" />\ninterface Atomics {\n    add(typedArray: BigInt64Array<ArrayBufferLike> | BigUint64Array<ArrayBufferLike>, index: number, value: bigint): bigint;\n    and(typedArray: BigInt64Array<ArrayBufferLike> | BigUint64Array<ArrayBufferLike>, index: number, value: bigint): bigint;\n    compareExchange(typedArray: BigInt64Array<ArrayBufferLike> | BigUint64Array<ArrayBufferLike>, index: number, expectedValue: bigint, replacementValue: bigint): bigint;\n    exchange(typedArray: BigInt64Array<ArrayBufferLike> | BigUint64Array<ArrayBufferLike>, index: number, value: bigint): bigint;\n    load(typedArray: BigInt64Array<ArrayBufferLike> | BigUint64Array<ArrayBufferLike>, index: number): bigint;\n    or(typedArray: BigInt64Array<ArrayBufferLike> | BigUint64Array<ArrayBufferLike>, index: number, value: bigint): bigint;\n    store(typedArray: BigInt64Array<ArrayBufferLike> | BigUint64Array<ArrayBufferLike>, index: number, value: bigint): bigint;\n    sub(typedArray: BigInt64Array<ArrayBufferLike> | BigUint64Array<ArrayBufferLike>, index: number, value: bigint): bigint;\n    wait(typedArray: BigInt64Array<ArrayBufferLike>, index: number, value: bigint, timeout?: number): \"ok\" | \"not-equal\" | \"timed-out\";\n    notify(typedArray: BigInt64Array<ArrayBufferLike>, index: number, count?: number): number;\n    xor(typedArray: BigInt64Array<ArrayBufferLike> | BigUint64Array<ArrayBufferLike>, index: number, value: bigint): bigint;\n}\n","lib.es2020.string.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2015.iterable\" />\n/// <reference lib=\"es2020.intl\" />\n/// <reference lib=\"es2020.symbol.wellknown\" />\ninterface String {\n    matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>;\n    toLocaleLowerCase(locales?: Intl.LocalesArgument): string;\n    toLocaleUpperCase(locales?: Intl.LocalesArgument): string;\n    localeCompare(that: string, locales?: Intl.LocalesArgument, options?: Intl.CollatorOptions): number;\n}\n","lib.es2020.symbol.wellknown.d.ts":"\n/// <reference no-default-lib=\"true\"/>\n/// <reference lib=\"es2015.iterable\" />\n/// <reference lib=\"es2015.symbol\" />\ninterface SymbolConstructor {\n    readonly matchAll: unique symbol;\n}\ninterface RegExpStringIterator<T> extends IteratorObject<T, BuiltinIteratorReturn, unknown> {\n    [Symbol.iterator](): RegExpStringIterator<T>;\n}\ninterface RegExp {\n    [Symbol.matchAll](str: string): RegExpStringIterator<RegExpMatchArray>;\n}\n"};
+</script>
+<script>
+/* ===== TypeScript engine: type-check + compile + run (uses global `ts` and `TS_LIBS`) ===== */
+const TS_SHIM = `
+interface Console { log(...data: any[]): void; info(...data: any[]): void; warn(...data: any[]): void; error(...data: any[]): void; }
+declare var console: Console;
+declare function setTimeout(handler: (...args: any[]) => void, timeout?: number, ...args: any[]): number;
+declare function clearTimeout(id: number | undefined): void;
+`;
+
+function tsCompile(code) {
+  const MAIN = "/main.ts", SHIM = "/shim.d.ts";
+  const options = {
+    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, strict: true,
+    lib: ["lib.es2020.d.ts"], moduleDetection: ts.ModuleDetectionKind.Force,
+    noEmitOnError: false, skipLibCheck: true, types: [], noEmitHelpers: false
+  };
+  let js = "";
+  const host = {
+    getSourceFile: (f, lv) => {
+      if (f === MAIN) return ts.createSourceFile(f, code, lv, true);
+      if (f === SHIM) return ts.createSourceFile(f, TS_SHIM, lv);
+      const base = f.split("/").pop();
+      if (TS_LIBS[base] !== undefined) return ts.createSourceFile(f, TS_LIBS[base], lv);
+      return undefined;
+    },
+    getDefaultLibFileName: () => "/lib.es2020.d.ts",
+    getDefaultLibLocation: () => "/",
+    writeFile: (n, t) => { if (n.endsWith(".js")) js = t; },
+    getCurrentDirectory: () => "/",
+    getCanonicalFileName: f => f,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => "\n",
+    fileExists: f => f === MAIN || f === SHIM || TS_LIBS[f.split("/").pop()] !== undefined,
+    readFile: () => undefined,
+    directoryExists: () => true,
+    getDirectories: () => []
+  };
+  const program = ts.createProgram([MAIN, SHIM], options, host);
+  const sf = program.getSourceFile(MAIN);
+  const raw = [...program.getSyntacticDiagnostics(sf), ...program.getSemanticDiagnostics(sf)];
+  program.emit(sf);
+  const diagnostics = raw.map(d => {
+    let line = 0, col = 0;
+    if (d.file && d.start !== undefined) { const p = d.file.getLineAndCharacterOfPosition(d.start); line = p.line + 1; col = p.character + 1; }
+    return { line, col, code: d.code, message: ts.flattenDiagnosticMessageText(d.messageText, "\n") };
+  });
+  // hide the CommonJS boilerplate so students see only their own code
+  js = js.replace(/^"use strict";\n/, "").replace(/^Object\.defineProperty\(exports, "__esModule", \{ value: true \}\);\n/, "").replace(/^exports\.\w+( = exports\.\w+)* = void 0;\n/gm, "").replace(/^\n+/, "").trimEnd();
+  return { js, diagnostics };
+}
+
+/* Node-like value formatting for console.log */
+function tsInspect(v, depth = 0, seen = []) {
+  if (typeof v === "string") return depth === 0 ? v : "'" + v.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n") + "'";
+  if (v === null) return "null";
+  if (v === undefined) return "undefined";
+  if (typeof v === "bigint") return v + "n";
+  if (typeof v === "symbol") return v.toString();
+  if (typeof v === "function") return v.prototype && /^class\s/.test(Function.prototype.toString.call(v)) ? "[class " + v.name + "]" : "[Function" + (v.name ? ": " + v.name : " (anonymous)") + "]";
+  if (typeof v !== "object") return String(v);
+  if (seen.includes(v)) return "[Circular]";
+  if (v instanceof Error) return v.name + ": " + v.message;
+  if (v instanceof Date) return isNaN(v) ? "Invalid Date" : v.toISOString();
+  if (v instanceof RegExp) return v.toString();
+  if (v instanceof Promise) return "Promise { <pending> }";
+  if (depth > 2) return Array.isArray(v) ? "[Array]" : "[Object]";
+  const s2 = seen.concat([v]);
+  let items, open, close, prefix = "";
+  if (Array.isArray(v)) { items = v.map(x => tsInspect(x, depth + 1, s2)); open = "["; close = "]"; }
+  else if (v instanceof Map) { items = [...v].map(([k, x]) => tsInspect(k, depth + 1, s2) + " => " + tsInspect(x, depth + 1, s2)); open = "{"; close = "}"; prefix = "Map(" + v.size + ") "; }
+  else if (v instanceof Set) { items = [...v].map(x => tsInspect(x, depth + 1, s2)); open = "{"; close = "}"; prefix = "Set(" + v.size + ") "; }
+  else {
+    const ctor = v.constructor && v.constructor.name;
+    if (ctor && ctor !== "Object") prefix = ctor + " ";
+    items = Object.keys(v).map(k => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : "'" + k + "'") + ": " + tsInspect(v[k], depth + 1, s2));
+    open = "{"; close = "}";
+  }
+  if (!items.length) return prefix + open + close;
+  const one = prefix + open + " " + items.join(", ") + " " + close;
+  if (one.length <= 72 && !one.includes("\n")) return one;
+  const pad = "  ".repeat(depth + 1);
+  return prefix + open + "\n" + items.map(i => pad + i.replace(/\n/g, "\n")).join(",\n") + "\n" + "  ".repeat(depth) + close;
+}
+function tsFormat(args) { return args.map(a => tsInspect(a, 0)).join(" "); }
+
+/* Run compiled JS. write(text, kind) receives output lines. Resolves when timers settle (max ~5s). */
+async function tsExecute(js, write) {
+  let pending = 0;
+  const cons = {
+    log: (...a) => write(tsFormat(a), "log"), info: (...a) => write(tsFormat(a), "log"),
+    warn: (...a) => write(tsFormat(a), "warn"), error: (...a) => write(tsFormat(a), "error")
+  };
+  const st = (fn, ms, ...args) => {
+    pending++;
+    return setTimeout(() => { pending--; try { const r = fn(...args); if (r && r.catch) r.catch(e => write("Uncaught " + (e && e.stack ? e.name + ": " + e.message : e), "error")); } catch (e) { write("Uncaught " + e.name + ": " + e.message, "error"); } }, ms);
+  };
+  const ct = id => { clearTimeout(id); };
+  const onRej = ev => { write("Uncaught (in promise) " + (ev.reason && ev.reason.message ? ev.reason.name + ": " + ev.reason.message : ev.reason), "error"); ev.preventDefault && ev.preventDefault(); };
+  if (typeof window !== "undefined") window.addEventListener("unhandledrejection", onRej);
+  try {
+    const fn = new Function("console", "setTimeout", "clearTimeout", "exports", "require", js);
+    fn(cons, st, ct, {}, () => { throw new Error("import / require is not available in this playground"); });
+    const t0 = Date.now();
+    await new Promise(r => setTimeout(r, 0));
+    while (pending > 0 && Date.now() - t0 < 5000) await new Promise(r => setTimeout(r, 15));
+    await new Promise(r => setTimeout(r, 0));
+  } catch (e) {
+    write(e.name + ": " + e.message, "error");
+  } finally {
+    if (typeof window !== "undefined") window.removeEventListener("unhandledrejection", onRej);
+  }
+}
+
+</script>
+<script>
+/* ===== Lesson content. In code samples: § = backtick, ¤{ = ${ (so they survive String.raw) ===== */
+const TS_LESSONS = [
+{
+  title:"Hello, TypeScript!", emoji:"👋",
+  lead:"TypeScript is JavaScript with <b>types</b>. It checks your code <i>before</i> it runs, so bugs show up as red messages instead of crashes.",
+  keys:[
+    ["Superset of JS","Every JavaScript program is already valid TypeScript."],
+    ["Types: name: type","Add <code>: string</code> or <code>: number</code> after a name to say what it holds."],
+    ["Erased at runtime","The compiler checks types, then removes them. Open “Compiled JavaScript” to see!"]
+  ],
+  examples:[
+    {title:"Your first TypeScript program", desc:"Run it, then open <b>Show compiled JavaScript</b> below the output to see the types disappear.",
+     code:String.raw`const greeting: string = "Hello, TypeScript!";
+console.log(greeting);
+
+const year: number = 2026;
+console.log("Year:", year);
+console.log(§Next year is ¤{year + 1}§);`},
+    {title:"Let TypeScript catch your bugs", desc:"This code has <b>two intentional mistakes</b>. Read the red messages: the program still runs, but TypeScript warned you first.", expectErrors:true,
+     code:String.raw`let age: number = 15;
+age = "fifteen";            // ❌ a string is not a number
+
+function double(n: number): number {
+  return n * 2;
+}
+console.log(double(21));
+console.log(double("21"));  // ❌ wrong argument type`}
+  ],
+  tip:"Think of types as a spell-checker for your code. Red messages are your friend: fix them and whole classes of bugs disappear.",
+  challenge:{
+    prompt:"Declare a <code>string</code> called <code>language</code>, a <code>number</code> called <code>lessons</code> and a <code>boolean</code> called <code>fun</code>. Then print them.",
+    starter:String.raw`// declare the three typed variables here
+
+
+console.log(language, lessons, fun);
+`,
+    solution:String.raw`const language: string = "TypeScript";
+const lessons: number = 10;
+const fun: boolean = true;
+
+console.log(language, lessons, fun);`
+  }
+},
+{
+  title:"Basic Types", emoji:"🏷️",
+  lead:"Learn the building blocks: <code>string</code>, <code>number</code>, <code>boolean</code>, and how TypeScript can figure out types by itself.",
+  keys:[
+    ["Primitives","<code>string</code> <code>number</code> <code>boolean</code> <code>bigint</code> <code>null</code> <code>undefined</code>"],
+    ["Inference","<code>let city = \"Dallas\"</code> is automatically a string. No annotation needed."],
+    ["unknown > any","<code>any</code> turns checking off. <code>unknown</code> forces you to check first."]
+  ],
+  examples:[
+    {title:"Primitive types & inference", desc:"Annotations are optional when you assign a value right away.",
+     code:String.raw`let username: string = "Maya";
+let age: number = 15;
+let isStudent: boolean = true;
+console.log(username, age, isStudent);
+
+// Type inference: TypeScript works it out for you
+let city = "Dallas";    // string
+let count = 42;         // number
+console.log(typeof city, typeof count);
+
+const PI = 3.14159;     // const gets the exact literal type 3.14159
+console.log(PI);`},
+    {title:"any, unknown and null", desc:"Prefer <code>unknown</code> over <code>any</code>: you must prove what it is before using it.",
+     code:String.raw`let anything: any = "hello";
+anything = 42;                      // allowed, but TypeScript stops helping
+console.log(anything.toFixed(1));
+
+let safe: unknown = "hello";
+if (typeof safe === "string") {
+  console.log(safe.toUpperCase());  // ✅ narrowed to string
+}
+
+function lengthOf(text: string | null): number | string {
+  return text?.length ?? "no value";   // optional chaining + default
+}
+console.log(lengthOf("hello"));
+console.log(lengthOf(null));`}
+  ],
+  tip:"Turn on <code>strict</code> mode in real projects (this playground already has it). It catches the most bugs.",
+  challenge:{
+    prompt:"This code has <b>three type errors</b>. Fix the values (not the types!) so the red messages go away.",
+    starter:String.raw`let studentName: string = 42;
+let score: number = "100";
+let passed: boolean = "yes";
+
+console.log(studentName, score, passed);
+`,
+    solution:String.raw`let studentName: string = "Maya";
+let score: number = 100;
+let passed: boolean = true;
+
+console.log(studentName, score, passed);`
+  }
+},
+{
+  title:"Arrays & Tuples", emoji:"📋",
+  lead:"Store lists of values safely. TypeScript knows what is inside your array and what each method returns.",
+  keys:[
+    ["string[]","An array of strings. Same as <code>Array&lt;string&gt;</code>."],
+    ["Tuples","Fixed-length arrays with a type per position: <code>[string, number]</code>."],
+    ["readonly","Prevents changes: <code>readonly number[]</code>."]
+  ],
+  examples:[
+    {title:"Typed arrays", desc:"map, filter and reduce keep their types all the way through.",
+     code:String.raw`const fruits: string[] = ["apple", "banana", "cherry"];
+const scores: Array<number> = [90, 85, 77];
+
+fruits.push("mango");
+console.log(fruits, fruits.length);
+
+console.log(scores.map(s => s + 5));
+console.log(scores.filter(s => s >= 80));
+
+const total = scores.reduce((sum, s) => sum + s, 0);
+console.log("Total:", total, "Average:", (total / scores.length).toFixed(1));`},
+    {title:"Tuples and readonly", desc:"A tuple is like a tiny record where position matters.",
+     code:String.raw`const person: [string, number] = ["Maya", 15];
+console.log(person[0], person[1]);
+
+const [personName, personAge] = person;    // destructuring
+console.log(personName, personAge);
+
+const point: readonly [number, number] = [10, 20];
+console.log(point);
+
+const days: readonly string[] = ["Mon", "Tue", "Wed"];
+console.log(days.length, days.includes("Tue"));
+// days.push("Thu");   // ❌ uncomment to see the error`}
+  ],
+  tip:"Prefer <code>readonly</code> arrays when a function should not modify its input. It documents your intent and prevents accidents.",
+  challenge:{
+    prompt:"Given the numbers array, print the largest number (use <code>Math.max(...numbers)</code>) and a <b>sorted copy</b> (smallest first) without changing the original.",
+    starter:String.raw`const numbers: number[] = [3, 8, 1, 9, 4];
+
+// print the largest number
+
+// print a sorted copy: [...numbers].sort(...)
+
+console.log("original:", numbers);
+`,
+    solution:String.raw`const numbers: number[] = [3, 8, 1, 9, 4];
+
+console.log("max:", Math.max(...numbers));
+console.log("sorted:", [...numbers].sort((a, b) => a - b));
+
+console.log("original:", numbers);`
+  }
+},
+{
+  title:"Functions", emoji:"⚙️",
+  lead:"Type your parameters and return values. Callers get autocomplete and instant errors if they pass the wrong thing.",
+  keys:[
+    ["Params & return","<code>function add(a: number, b: number): number</code>"],
+    ["Optional & default","<code>nick?: string</code> or <code>greeting = \"Hello\"</code>"],
+    ["Function types","<code>type Op = (a: number, b: number) =&gt; number</code>"]
+  ],
+  examples:[
+    {title:"Typed functions", desc:"Regular functions, arrow functions, defaults and optional parameters.",
+     code:String.raw`function add(a: number, b: number): number {
+  return a + b;
+}
+console.log(add(2, 3));
+
+const multiply = (a: number, b: number): number => a * b;
+console.log(multiply(4, 5));
+
+function greet(name: string, greeting: string = "Hello"): string {
+  return §¤{greeting}, ¤{name}!§;
+}
+console.log(greet("Maya"));
+console.log(greet("Leo", "Hi"));
+
+function nickname(first: string, nick?: string): string {
+  return nick ?? first;
+}
+console.log(nickname("Alexander"), nickname("Alexander", "Alex"));`},
+    {title:"Function types, rest & void", desc:"Pass functions as arguments and collect extra arguments with <code>...rest</code>.",
+     code:String.raw`type MathOp = (a: number, b: number) => number;
+
+const subtract: MathOp = (a, b) => a - b;   // a and b are inferred!
+
+function calculate(a: number, b: number, op: MathOp): number {
+  return op(a, b);
+}
+console.log(calculate(10, 4, subtract));
+console.log(calculate(10, 4, (x, y) => x * y));
+
+function sum(...nums: number[]): number {
+  return nums.reduce((t, n) => t + n, 0);
+}
+console.log(sum(1, 2, 3, 4));
+
+function logMessage(msg: string): void {
+  console.log("LOG:", msg);
+}
+logMessage("done");`}
+  ],
+  tip:"You can usually skip the return type because TypeScript infers it, but writing it on exported functions makes your code self-documenting.",
+  challenge:{
+    prompt:"Write <code>average(...nums: number[]): number</code> that returns the average of any amount of numbers. <code>average(2, 4, 6)</code> should be 4.",
+    starter:String.raw`function average(...nums: number[]): number {
+  return 0;   // fix me
+}
+
+console.log(average(2, 4, 6));
+console.log(average(10, 20));
+`,
+    solution:String.raw`function average(...nums: number[]): number {
+  const total = nums.reduce((sum, n) => sum + n, 0);
+  return total / nums.length;
+}
+
+console.log(average(2, 4, 6));   // 4
+console.log(average(10, 20));    // 15`
+  }
+},
+{
+  title:"Objects & Interfaces", emoji:"🧱",
+  lead:"Describe the shape of your data with <code>interface</code> and <code>type</code>. This is where TypeScript really shines.",
+  keys:[
+    ["interface","A named shape: which properties exist and what types they have."],
+    ["? and readonly","<code>email?: string</code> is optional. <code>readonly id</code> can't be changed."],
+    ["extends","One interface can build on another."]
+  ],
+  examples:[
+    {title:"Interfaces", desc:"Objects must match the interface exactly: no missing and no extra properties.",
+     code:String.raw`interface User {
+  id: number;
+  name: string;
+  email?: string;            // optional
+  readonly createdAt: string;
+}
+
+const user: User = { id: 1, name: "Maya", createdAt: "2026-01-01" };
+console.log(user);
+
+user.email = "maya@example.com";
+console.log(user.email);
+// user.createdAt = "2027";   // ❌ readonly
+
+function describe(u: User): string {
+  return §¤{u.name} (#¤{u.id})§;
+}
+console.log(describe(user));`},
+    {title:"Type aliases, extends & excess properties", desc:"Line 12 has an <b>intentional error</b>: TypeScript spots the extra property <code>z</code>.", expectErrors:true,
+     code:String.raw`type Point = { x: number; y: number };
+
+interface Shape { name: string; origin: Point; }
+interface Circle extends Shape { radius: number; }
+
+const c: Circle = { name: "circle", origin: { x: 0, y: 0 }, radius: 5 };
+console.log(c);
+console.log("Area:", (Math.PI * c.radius ** 2).toFixed(2));
+
+const p: Point = { x: 1, y: 2 };
+console.log(p);
+const bad: Point = { x: 1, y: 2, z: 3 };   // ❌ 'z' does not exist in Point`}
+  ],
+  tip:"<code>interface</code> vs <code>type</code>: both describe shapes. Use <code>interface</code> for objects and classes, <code>type</code> for unions and everything else.",
+  challenge:{
+    prompt:"Create an interface <code>Book</code> with <code>title</code> (string), <code>author</code> (string), <code>pages</code> (number) and optional <code>read</code> (boolean). Make one book and print it.",
+    starter:String.raw`// interface Book { ... }
+
+// const myBook: Book = { ... };
+
+// console.log(myBook);
+`,
+    solution:String.raw`interface Book {
+  title: string;
+  author: string;
+  pages: number;
+  read?: boolean;
+}
+
+const myBook: Book = { title: "TypeScript Handbook", author: "Microsoft", pages: 300 };
+
+console.log(myBook);`
+  }
+},
+{
+  title:"Unions & Literal Types", emoji:"🔀",
+  lead:"A value can be <i>one of several</i> types. Combine unions with narrowing and TypeScript always knows which one you have.",
+  keys:[
+    ["Union","<code>number | string</code> means “either a number or a string”."],
+    ["Literal types","<code>\"up\" | \"down\"</code>: only those exact values are allowed."],
+    ["Narrowing","<code>typeof</code>, <code>===</code> and <code>in</code> checks tell TypeScript which one it is."]
+  ],
+  examples:[
+    {title:"Unions, narrowing and literals", desc:"Inside each <code>if</code> branch TypeScript knows the exact type.",
+     code:String.raw`let id: number | string = 101;
+id = "A-101";
+console.log(id);
+
+function printId(id: number | string): void {
+  if (typeof id === "string") {
+    console.log(id.toUpperCase());     // id is a string here
+  } else {
+    console.log(id.toFixed(2));        // id is a number here
+  }
+}
+printId("abc");
+printId(7);
+
+type Direction = "up" | "down" | "left" | "right";
+let move: Direction = "up";
+console.log(move);
+// move = "forward";   // ❌ not one of the four`},
+    {title:"Discriminated unions", desc:"A shared <code>kind</code> field lets TypeScript pick the right shape in a <code>switch</code>.",
+     code:String.raw`interface Circle { kind: "circle"; radius: number; }
+interface Square { kind: "square"; side: number; }
+type Shape = Circle | Square;
+
+function area(s: Shape): number {
+  switch (s.kind) {
+    case "circle": return Math.PI * s.radius ** 2;
+    case "square": return s.side ** 2;
+  }
+}
+
+console.log(area({ kind: "circle", radius: 2 }).toFixed(2));
+console.log(area({ kind: "square", side: 3 }));`}
+  ],
+  tip:"If you add a new shape to the union, TypeScript will warn you about every <code>switch</code> that forgot to handle it. Super powerful for refactoring.",
+  challenge:{
+    prompt:"Create <code>type Status = \"pending\" | \"done\" | \"failed\"</code> and a function <code>label(status: Status): string</code> that returns an emoji + word for each status.",
+    starter:String.raw`// type Status = ...
+
+// function label(status: Status): string { ... }
+
+// console.log(label("done"));
+`,
+    solution:String.raw`type Status = "pending" | "done" | "failed";
+
+function label(status: Status): string {
+  switch (status) {
+    case "pending": return "⏳ Pending";
+    case "done":    return "✅ Done";
+    case "failed":  return "❌ Failed";
+  }
+}
+
+console.log(label("done"));
+console.log(label("failed"));`
+  }
+},
+{
+  title:"Classes", emoji:"🏗️",
+  lead:"Classes bundle data and behavior. TypeScript adds <code>public</code>, <code>private</code>, <code>readonly</code> and interfaces to implement.",
+  keys:[
+    ["constructor","Runs when you call <code>new</code>. Parameter properties are a handy shortcut."],
+    ["private / public","<code>private</code> members can only be used inside the class."],
+    ["extends / implements","Inherit from a class, or promise to follow an interface."]
+  ],
+  examples:[
+    {title:"Classes and inheritance", desc:"<code>Dog</code> extends <code>Animal</code> and overrides <code>speak()</code>.",
+     code:String.raw`class Animal {
+  name: string;
+
+  constructor(name: string) {
+    this.name = name;
+  }
+
+  speak(): string {
+    return §¤{this.name} makes a sound§;
+  }
+}
+
+class Dog extends Animal {
+  speak(): string {
+    return §¤{this.name} says Woof!§;
+  }
+  fetch(): string {
+    return §¤{this.name} fetched the ball§;
+  }
+}
+
+const generic = new Animal("Creature");
+const rex = new Dog("Rex");
+console.log(generic.speak());
+console.log(rex.speak());
+console.log(rex.fetch());`},
+    {title:"Access modifiers & interfaces", desc:"A bank account whose balance can only change through safe methods.",
+     code:String.raw`class BankAccount {
+  private balance: number;
+
+  // "public readonly owner" creates and assigns the property for you
+  constructor(public readonly owner: string, initial: number = 0) {
+    this.balance = initial;
+  }
+
+  deposit(amount: number): void {
+    if (amount <= 0) throw new Error("Deposit must be positive");
+    this.balance += amount;
+  }
+
+  getBalance(): number {
+    return this.balance;
+  }
+}
+
+const acct = new BankAccount("Maya", 100);
+acct.deposit(50);
+console.log(acct.owner, acct.getBalance());
+
+try {
+  acct.deposit(-5);
+} catch (e) {
+  console.log("Error:", (e as Error).message);
+}
+// console.log(acct.balance);   // ❌ private
+
+interface Printable { print(): void; }
+class Report implements Printable {
+  print(): void { console.log("Printing report..."); }
+}
+new Report().print();`}
+  ],
+  tip:"TypeScript's <code>private</code> is checked at compile time. For truly private fields at runtime use JavaScript's <code>#field</code> syntax.",
+  challenge:{
+    prompt:"Make a <code>Counter</code> class with a private <code>count</code> that starts at 0, an <code>increment()</code> method and a <code>value()</code> method that returns the count.",
+    starter:String.raw`// class Counter { ... }
+
+// const c = new Counter();
+// c.increment();
+// c.increment();
+// console.log(c.value());   // 2
+`,
+    solution:String.raw`class Counter {
+  private count = 0;
+
+  increment(): void {
+    this.count++;
+  }
+
+  value(): number {
+    return this.count;
+  }
+}
+
+const c = new Counter();
+c.increment();
+c.increment();
+console.log(c.value());   // 2`
+  }
+},
+{
+  title:"Generics", emoji:"🧬",
+  lead:"Generics let you write code that works with <i>any</i> type while staying type-safe. Think of <code>T</code> as a placeholder for a type.",
+  keys:[
+    ["&lt;T&gt;","A type parameter: filled in by the caller or inferred."],
+    ["Constraints","<code>T extends { length: number }</code> limits what T can be."],
+    ["Generic types","<code>Box&lt;T&gt;</code>, <code>Array&lt;T&gt;</code>, <code>Promise&lt;T&gt;</code>"]
+  ],
+  examples:[
+    {title:"Generic functions", desc:"The type of the result follows the type of the input.",
+     code:String.raw`function identity<T>(value: T): T {
+  return value;
+}
+console.log(identity<string>("hello"));   // T = string (explicit)
+console.log(identity(42));                // T = number (inferred)
+
+function firstItem<T>(items: T[]): T | undefined {
+  return items[0];
+}
+console.log(firstItem([10, 20, 30]));     // number | undefined
+console.log(firstItem(["a", "b"]));       // string | undefined
+console.log(firstItem([]));`},
+    {title:"Generic interfaces, constraints & classes", desc:"A type-safe <code>Stack</code> that works for any element type.",
+     code:String.raw`interface Box<T> { value: T; }
+const numBox: Box<number> = { value: 42 };
+const strBox: Box<string> = { value: "hi" };
+console.log(numBox, strBox);
+
+function getLength<T extends { length: number }>(item: T): number {
+  return item.length;
+}
+console.log(getLength("hello"), getLength([1, 2, 3]));
+
+class Stack<T> {
+  private items: T[] = [];
+  push(item: T): void { this.items.push(item); }
+  pop(): T | undefined { return this.items.pop(); }
+  get size(): number { return this.items.length; }
+}
+
+const stack = new Stack<number>();
+stack.push(1);
+stack.push(2);
+console.log(stack.pop(), stack.size);`}
+  ],
+  tip:"You have been using generics already: <code>string[]</code> is <code>Array&lt;string&gt;</code> and <code>Promise&lt;number&gt;</code> is a generic type too.",
+  challenge:{
+    prompt:"Write a generic function <code>lastItem&lt;T&gt;(items: T[]): T | undefined</code> that returns the last element of an array.",
+    starter:String.raw`// function lastItem<T>(items: T[]): T | undefined { ... }
+
+// console.log(lastItem([1, 2, 3]));        // 3
+// console.log(lastItem(["a", "b"]));       // "b"
+// console.log(lastItem([]));               // undefined
+`,
+    solution:String.raw`function lastItem<T>(items: T[]): T | undefined {
+  return items[items.length - 1];
+}
+
+console.log(lastItem([1, 2, 3]));
+console.log(lastItem(["a", "b"]));
+console.log(lastItem([]));`
+  }
+},
+{
+  title:"Utility Types & keyof", emoji:"🛠️",
+  lead:"TypeScript ships with ready-made helpers that transform one type into another, so you never copy and paste type definitions.",
+  keys:[
+    ["Partial / Required","Make all properties optional / required."],
+    ["Pick / Omit","Keep only, or remove, certain properties."],
+    ["Record & keyof","<code>Record&lt;K, V&gt;</code> builds an object type. <code>keyof T</code> is the union of T's keys."]
+  ],
+  examples:[
+    {title:"Partial, Pick, Omit, Readonly", desc:"Derive new types from one source of truth.",
+     code:String.raw`interface Todo { id: number; title: string; done: boolean; }
+
+const base: Todo = { id: 1, title: "Learn TS", done: false };
+
+const update: Partial<Todo> = { done: true };      // every field optional
+console.log({ ...base, ...update });
+
+type TodoPreview = Pick<Todo, "id" | "title">;     // only these two
+const preview: TodoPreview = { id: 1, title: "Learn TS" };
+
+type TodoDraft = Omit<Todo, "id">;                 // everything except id
+const draft: TodoDraft = { title: "Write notes", done: false };
+console.log(preview, draft);
+
+const frozen: Readonly<Todo> = base;
+console.log(frozen.title);
+// frozen.done = true;   // ❌ readonly`},
+    {title:"Record, keyof and typeof", desc:"Safe property access with <code>keyof</code>, and types derived from real values.",
+     code:String.raw`type Role = "admin" | "user" | "guest";
+
+const permissions: Record<Role, string[]> = {
+  admin: ["read", "write", "delete"],
+  user: ["read", "write"],
+  guest: ["read"],
+};
+console.log(permissions.user);
+console.log(Object.keys(permissions));
+
+function getProp<T, K extends keyof T>(obj: T, key: K): T[K] {
+  return obj[key];
+}
+
+const book = { title: "TS Handbook", pages: 300 };
+console.log(getProp(book, "title"), getProp(book, "pages"));
+// getProp(book, "author");   // ❌ "author" is not a key of book
+
+type Book = typeof book;     // { title: string; pages: number }
+const another: Book = { title: "Other", pages: 10 };
+console.log(another);`}
+  ],
+  tip:"Other useful utilities to explore: <code>Required</code>, <code>ReturnType</code>, <code>Parameters</code>, <code>NonNullable</code>, <code>Awaited</code>.",
+  challenge:{
+    prompt:"Given <code>Settings</code>, write <code>applyOverrides(overrides: Partial&lt;Settings&gt;): Settings</code> that merges overrides on top of the defaults.",
+    starter:String.raw`interface Settings {
+  theme: string;
+  fontSize: number;
+  notifications: boolean;
+}
+
+const defaults: Settings = { theme: "dark", fontSize: 14, notifications: true };
+
+// function applyOverrides(overrides: Partial<Settings>): Settings { ... }
+
+// console.log(applyOverrides({ fontSize: 18 }));
+`,
+    solution:String.raw`interface Settings {
+  theme: string;
+  fontSize: number;
+  notifications: boolean;
+}
+
+const defaults: Settings = { theme: "dark", fontSize: 14, notifications: true };
+
+function applyOverrides(overrides: Partial<Settings>): Settings {
+  return { ...defaults, ...overrides };
+}
+
+console.log(applyOverrides({ fontSize: 18 }));`
+  }
+},
+{
+  title:"Async & Mini Project", emoji:"🏆",
+  lead:"Handle things that take time with <code>Promise</code> and <code>async/await</code>, then combine everything in a typed Todo manager.",
+  keys:[
+    ["Promise&lt;T&gt;","A value that will arrive later. <code>Promise&lt;number&gt;</code> resolves to a number."],
+    ["async / await","Write asynchronous code that reads top to bottom."],
+    ["Mini project","Interfaces + classes + unions + generics working together."]
+  ],
+  examples:[
+    {title:"async / await with types", desc:"Simulates a slow network call. The output appears after short delays.",
+     code:String.raw`function wait(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+interface User { id: number; name: string; }
+
+async function fetchUser(id: number): Promise<User> {
+  await wait(300);
+  if (id < 0) throw new Error("Invalid id");
+  return { id, name: "User " + id };
+}
+
+async function main(): Promise<void> {
+  console.log("Fetching...");
+  const user = await fetchUser(1);
+  console.log("Got:", user);
+
+  const users = await Promise.all([fetchUser(2), fetchUser(3)]);
+  console.log(users.map(u => u.name));
+
+  try {
+    await fetchUser(-1);
+  } catch (e) {
+    console.log("Caught:", (e as Error).message);
+  }
+}
+
+main();`},
+    {title:"Mini project: typed Todo manager", desc:"Union types, an interface, a class and array methods working together.",
+     code:String.raw`type Priority = "low" | "medium" | "high";
+
+interface Todo {
+  id: number;
+  title: string;
+  done: boolean;
+  priority: Priority;
+}
+
+class TodoList {
+  private todos: Todo[] = [];
+  private nextId = 1;
+
+  add(title: string, priority: Priority = "medium"): Todo {
+    const todo: Todo = { id: this.nextId++, title, done: false, priority };
+    this.todos.push(todo);
+    return todo;
+  }
+
+  complete(id: number): boolean {
+    const todo = this.todos.find(t => t.id === id);
+    if (!todo) return false;
+    todo.done = true;
+    return true;
+  }
+
+  pending(): Todo[] {
+    return this.todos.filter(t => !t.done);
+  }
+
+  summary(): string {
+    const done = this.todos.filter(t => t.done).length;
+    return §¤{done}/¤{this.todos.length} done§;
+  }
+}
+
+const list = new TodoList();
+list.add("Learn interfaces", "high");
+list.add("Practice generics");
+list.add("Build a project", "low");
+
+list.complete(1);
+console.log(list.pending().map(t => t.title));
+console.log(list.summary());
+console.log(list.complete(99));   // false: no such todo`}
+  ],
+  tip:"You finished the basics! Ask for more lessons: modules, enums, decorators, type guards, mapped & conditional types, React + TypeScript, Node + TypeScript, and more.",
+  challenge:{
+    prompt:"Write <code>delayedDouble(n: number): Promise&lt;number&gt;</code> that waits 200 ms and then returns <code>n * 2</code>. Call it with <code>await</code> inside an async function.",
+    starter:String.raw`function wait(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// async function delayedDouble(n: number): Promise<number> { ... }
+
+// async function main() {
+//   console.log(await delayedDouble(21));
+// }
+// main();
+`,
+    solution:String.raw`function wait(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function delayedDouble(n: number): Promise<number> {
+  await wait(200);
+  return n * 2;
+}
+
+async function main() {
+  console.log(await delayedDouble(21));   // 42
+}
+main();`
+  }
+}
+,
+{
+ title:"Union Types & Narrowing", emoji:"🔀",
+ lead:"A union says a value can have more than one type. Narrow it with checks before you use type-specific features.",
+ keys:[["Union |","string | number means either type"],["typeof","Check primitive types before operating"],["Discriminated union","A shared literal field makes variants easy to distinguish"]],
+ examples:[
+  {title:"Check before you use",desc:"TypeScript narrows the value inside each branch.",code:String.raw`function formatId(id: string | number): string {
+  if (typeof id === "number") return §ID-¤{id.toFixed(0)}§;
+  return id.toUpperCase();
+}
+console.log(formatId(42));
+console.log(formatId("abc-7"));`},
+  {title:"Discriminated union",desc:"The kind field tells TypeScript which object shape is present.",code:String.raw`type Result =
+  | { kind: "success"; data: string }
+  | { kind: "error"; message: string };
+
+function show(result: Result): void {
+  if (result.kind === "success") console.log(result.data);
+  else console.log("Oops:", result.message);
+}
+show({ kind: "success", data: "Saved!" });
+show({ kind: "error", message: "Try again" });`}
+ ],
+ tip:"Avoid type assertions as a shortcut. A real runtime check is safer and helps TypeScript prove what your code can do.",
+ challenge:{prompt:"Complete <code>describe(value)</code> so it returns <code>Number: 12</code> for a number and <code>Text: hello</code> for a string.",starter:String.raw`function describe(value: string | number): string {
+  // use typeof and return the matching label
+  return "";
+}
+console.log(describe(12));
+console.log(describe("hello"));`,solution:String.raw`function describe(value: string | number): string {
+  return typeof value === "number" ? §Number: ¤{value}§ : §Text: ¤{value}§;
+}
+console.log(describe(12));
+console.log(describe("hello"));`}
+},
+{
+ title:"Map, Set & Everyday Collections", emoji:"🗂️",
+ lead:"Use Map for key-value data and Set for unique values. Their types keep your collection operations predictable.",
+ keys:[["Map<K, V>","Store typed keys and values"],["Set<T>","Keep each value only once"],["Iterate","for...of visits collection entries"]],
+ examples:[
+  {title:"Map for lookup",desc:"A Map can use keys of different types; here we use string keys.",code:String.raw`const prices = new Map<string, number>();
+prices.set("coffee", 4);
+prices.set("tea", 3);
+console.log(prices.get("coffee"));
+console.log("Has tea?", prices.has("tea"));
+for (const [item, price] of prices) {
+  console.log(item, price);
+}`},
+  {title:"Set removes duplicates",desc:"Create a unique list and use set operations such as add, has, and delete.",code:String.raw`const tags = new Set<string>(["AI", "CRM", "AI"]);
+tags.add("RAG");
+console.log([...tags]);
+console.log(tags.has("CRM"));
+tags.delete("CRM");
+console.log(tags.size);`}
+ ],
+ tip:"Choose an array when order and repeated items matter; choose a Set for uniqueness; choose a Map when keys map to values.",
+ challenge:{prompt:"Use a <code>Set</code> to remove repeated names from the array, then print the unique count.",starter:String.raw`const names = ["Ava", "Leo", "Ava", "Mia", "Leo"];
+// create a Set and print it
+// print the number of unique names`,solution:String.raw`const names = ["Ava", "Leo", "Ava", "Mia", "Leo"];
+const uniqueNames = new Set<string>(names);
+console.log([...uniqueNames]);
+console.log("Unique:", uniqueNames.size);`}
+},
+{
+ title:"Generics & Utility Types", emoji:"🧩",
+ lead:"Generics let you write reusable code while preserving the type of each value. Utility types transform existing types.",
+ keys:[["<T>","A type parameter that is inferred or supplied"],["Reusable","Keep input and output types connected"],["Partial / Pick","Build flexible shapes from an interface"]],
+ examples:[
+  {title:"A generic function",desc:"The same function works with strings or numbers without losing their types.",code:String.raw`function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+const firstName = first(["Ava", "Leo"]);
+const firstScore = first([95, 88]);
+console.log(firstName?.toUpperCase());
+console.log(firstScore?.toFixed(1));`},
+  {title:"Utility types",desc:"Partial makes properties optional; Pick selects only chosen properties.",code:String.raw`interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+type UserUpdate = Partial<User>;
+type UserCard = Pick<User, "id" | "name">;
+const update: UserUpdate = { email: "maya@example.com" };
+const card: UserCard = { id: 7, name: "Maya" };
+console.log(update, card);`}
+ ],
+ tip:"Use generics when the relationship between types matters. Don't add <T> just to make code look advanced; start with a concrete type and generalize when useful.",
+ challenge:{prompt:"Create a generic <code>wrap&lt;T&gt;(value: T): T[]</code> that returns a one-item array. Try it with a string and a number.",starter:String.raw`function wrap<T>(value: T): T[] {
+  // return an array containing value
+  return [];
+}
+console.log(wrap("practice"));
+console.log(wrap(2026));`,solution:String.raw`function wrap<T>(value: T): T[] {
+  return [value];
+}
+console.log(wrap("practice"));
+console.log(wrap(2026));`}
+}
+
+];
+
+/* turn placeholders into real backticks / template interpolation */
+const tsSrc = s => s.replace(/§/g, "`").replace(/¤\{/g, "${");
+TS_LESSONS.forEach(L => {
+  L.examples.forEach(e => { e.code = tsSrc(e.code); });
+  L.challenge.starter = tsSrc(L.challenge.starter);
+  L.challenge.solution = tsSrc(L.challenge.solution);
+});
+
+</script>
+<script>
+/* =====================  COMPILER LOADING  ===================== */
+const TS_VERSION = "5.9.3";
+const tsStatusEl = document.getElementById("tsStatus"), tsStatusText = document.getElementById("tsStatusText");
+const tsReady = new Promise((resolve, reject) => {
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/typescript@" + TS_VERSION + "/lib/typescript.js";
+  s.onload = () => { if (window.ts && ts.createProgram) { tsStatusEl.classList.add("ready"); tsStatusText.textContent = "TypeScript " + ts.version + " ready"; resolve(); } else { tsStatusEl.classList.add("fail"); tsStatusText.textContent = "Compiler failed"; reject(new Error("ts missing")); } };
+  s.onerror = () => { tsStatusEl.classList.add("fail"); tsStatusText.textContent = "Compiler failed to load"; reject(new Error("load")); };
+  document.head.appendChild(s);
+});
+tsReady.catch(() => {});
+
+/* =====================  RUN A SNIPPET  ===================== */
+async function runSnippet(code, ui) {
+  const { btn, out, label, status, problems, jsPre } = ui;
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "Running…";
+  out.className = "out"; out.textContent = ""; label.className = "out-label";
+  status.className = "status"; problems.className = "problems"; problems.innerHTML = "";
+  if (!window.ts) { out.className = "out muted"; out.textContent = "Loading the TypeScript compiler for the first time (about 9 MB)…"; }
+  try { await tsReady; } catch (e) {
+    out.className = "out error"; out.textContent = "Could not load the TypeScript compiler. Check your internet connection and reload.";
+    btn.disabled = false; btn.textContent = old; return;
+  }
+  out.className = "out"; out.textContent = "";
+  await new Promise(r => setTimeout(r, 10));   // let the UI repaint
+
+  let r;
+  try { r = tsCompile(code); } catch (e) {
+    out.className = "out error"; out.textContent = "Compiler error: " + e.message;
+    btn.disabled = false; btn.textContent = old; return;
+  }
+  const n = r.diagnostics.length;
+  status.className = "status show " + (n ? "bad" : "ok");
+  status.innerHTML = n ? "✕ " + n + " type error" + (n > 1 ? "s" : "") + "<small>TypeScript still ran your code, see Output below</small>" : "✓ No type errors<small>Type check passed</small>";
+  if (n) {
+    problems.className = "problems show";
+    r.diagnostics.forEach(d => {
+      const li = document.createElement("li");
+      const b = document.createElement("b"); b.textContent = d.line ? "Line " + d.line : "Error";
+      const sp = document.createElement("span"); sp.textContent = d.message;
+      const em = document.createElement("em"); em.textContent = "TS" + d.code; sp.appendChild(em);
+      li.append(b, sp); problems.appendChild(li);
+    });
+  }
+  jsPre.textContent = r.js || "// (nothing to emit)";
+
+  let sawError = false;
+  await tsExecute(r.js, (text, kind) => {
+    const span = document.createElement("span");
+    if (kind !== "log") span.className = kind;
+    if (kind === "error") sawError = true;
+    span.textContent = text + "\n";
+    out.appendChild(span);
+  });
+  if (!out.textContent) { out.className = "out muted"; out.textContent = "(program ran with no output — try adding a console.log())"; }
+  label.classList.add(sawError ? "bad" : "ok");
+  btn.disabled = false; btn.textContent = old;
+}
+
+/* =====================  UI HELPERS  ===================== */
+function el(tag, attrs = {}, html = "") {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (html) e.innerHTML = html;
+  return e;
+}
+function autosize(ta) { ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; }
+const HINT = "Press ▶ Run (or Ctrl/Cmd + Enter)";
+
+function makeEditor(title, desc, code) {
+  const card = el("div", { class: "card" });
+  const head = el("div", { class: "card-head" }, '<div class="dots"><i></i><i></i><i></i></div><span class="card-title"></span>');
+  const t = head.querySelector(".card-title"); t.textContent = title; t.appendChild(el("small", {}, "main.ts"));
+  const btns = el("div", { class: "btns" });
+  const reset = el("button", { class: "ghost", type: "button" }, "Reset");
+  const run = el("button", { class: "run", type: "button" }, "▶ Run");
+  btns.append(reset, run); head.append(btns); card.append(head);
+  if (desc) card.append(el("div", { class: "card-desc" }, desc));
+  const ta = el("textarea", { spellcheck: "false", autocapitalize: "off", autocomplete: "off", "aria-label": title });
+  ta.value = code; card.append(ta);
+  const status = el("div", { class: "status" });
+  const problems = el("ul", { class: "problems" });
+  const label = el("div", { class: "out-label" }, "<b></b>Output");
+  const out = el("pre", { class: "out muted" }); out.textContent = HINT;
+  const jsBox = el("details", { class: "js" }, "<summary>Show compiled JavaScript</summary><pre></pre>");
+  const jsPre = jsBox.querySelector("pre"); jsPre.textContent = "// Run the code first to see the JavaScript TypeScript produces";
+  card.append(status, problems, label, out, jsBox);
+  setTimeout(() => autosize(ta), 0);
+  ta.addEventListener("input", () => autosize(ta));
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const s = ta.selectionStart, en = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(en);
+      ta.selectionStart = ta.selectionEnd = s + 2; autosize(ta);
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run.click(); }
+  });
+  const ui = { btn: run, out, label, status, problems, jsPre };
+  run.addEventListener("click", () => runSnippet(ta.value, ui));
+  reset.addEventListener("click", () => {
+    ta.value = code; autosize(ta);
+    out.className = "out muted"; out.textContent = HINT; label.className = "out-label";
+    status.className = "status"; problems.className = "problems"; problems.innerHTML = "";
+    jsPre.textContent = "// Run the code first to see the JavaScript TypeScript produces";
+  });
+  return card;
+}
+
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem("tslearn-done") || "[]")); } catch (e) {}
+function saveDone() { try { localStorage.setItem("tslearn-done", JSON.stringify([...done])); } catch (e) {} }
+
+
+let quizDone = false; try { quizDone = localStorage.getItem("tslearn-quiz-done") === "1"; } catch(e) {}
+const TS_QUIZ = [
+ {q:"What does TypeScript do before your code runs?",a:["Adds types to JavaScript at runtime","Checks types and compiles to JavaScript","Automatically fixes every bug"],correct:1,why:"The type checker catches many mistakes, then TypeScript emits JavaScript."},
+ {q:"What type is inferred for let city = 'Dallas'?",a:["number","any","string"],correct:2,why:"The initial value lets TypeScript infer the variable's type."},
+ {q:"Which collection stores unique values?",a:["Set","Array","Tuple"],correct:0,why:"A Set stores each value once."},
+ {q:"What does the ? mean in nickname?: string?",a:["The value must be null","The parameter/property is optional","It converts the value to a string"],correct:1,why:"Optional properties or parameters may be omitted."},
+ {q:"What does a generic function like first<T> help preserve?",a:["The type relationship between input and output","Only string values","A value's CSS style"],correct:0,why:"Generics make reusable functions type-safe while retaining the specific type."},
+ {q:"How should you handle a value typed string | number?",a:["Assume it is always a string","Use a runtime check such as typeof","Change it to any"],correct:1,why:"Narrow a union with checks before using type-specific operations."}
+];
+function renderQuiz(){
+ const main=document.getElementById("main"); main.innerHTML="";
+ main.append(el("div",{class:"hero"},'<div class="crumb">TSLearn • Practice checkpoint</div><h1>🧠 TypeScript Quick Quiz</h1><p class="lead">Six friendly questions. This is for practice—not an official certification. Review your answers and earn a fun completion certificate.</p>'));
+ const wrap=el("div",{class:"quiz-wrap"}); const form=el("form",{id:"tsQuiz"});
+ TS_QUIZ.forEach((q,i)=>{const box=el("section",{class:"quiz-question"});box.append(el("h3",{},(i+1)+". "+q.q));q.a.forEach((a,j)=>{const lab=el("label");const inp=el("input",{type:"radio",name:"q"+i,value:String(j)});lab.append(inp,document.createTextNode(" "+a));box.append(lab)});form.append(box)});
+ const actions=el("div",{class:"quiz-actions"});const submit=el("button",{class:"run",type:"submit"},"Check my answers");actions.append(submit);form.append(actions);wrap.append(form);
+ const result=el("div",{class:"quiz-result",id:"quizResult"});result.style.display="none";wrap.append(result);
+ const cert=el("section",{class:"certificate",id:"tsCertificate"});cert.innerHTML='<div style="font-size:2.4rem">🎓</div><small>TSLEARN • PRACTICE AWARD</small><h2>Certificate of TypeScript Practice</h2><p>Presented to</p><div class="cert-name" id="certNameText">TypeScript Learner</div><p>for completing the TypeScript learning path and quiz</p><p id="certScoreText"></p><p id="certDateText"></p><small>Keep coding, keep learning!</small>';wrap.append(cert);
+ const name=el("input",{class:"cert-input",id:"certName",placeholder:"Enter your name for the certificate",maxlength:"70"});wrap.insertBefore(name,cert);
+ const print=el("button",{class:"run quiz-actions",type:"button"},"🖨️ Print / Save certificate as PDF");print.style.display="none";print.onclick=()=>window.print();wrap.append(print);main.append(wrap);
+ form.addEventListener("submit",e=>{e.preventDefault();let score=0;const review=[];TS_QUIZ.forEach((q,i)=>{const chosen=form.querySelector('input[name="q'+i+'"]:checked');if(chosen&&Number(chosen.value)===q.correct)score++;review.push((i+1)+". "+(chosen&&Number(chosen.value)===q.correct?"✓ Correct":"Review")+" — "+q.why)});result.style.display="block";result.innerHTML="<strong>Your score: "+score+" / "+TS_QUIZ.length+"</strong><p>"+(score>=5?"Excellent work!":"Good practice—read the explanations and try again.")+"</p><p>"+review.join("<br>")+"</p>";if(score>=4){quizDone=true;try{localStorage.setItem("tslearn-quiz-done","1")}catch(e){}cert.classList.add("show");document.getElementById("certScoreText").textContent="Quiz score: "+score+" / "+TS_QUIZ.length;document.getElementById("certDateText").textContent="Awarded: "+new Date().toLocaleDateString();print.style.display="inline-block";}renderNav(-1);});
+ name.addEventListener("input",()=>{document.getElementById("certNameText").textContent=name.value.trim()||"TypeScript Learner"});
+ renderNav(-1);window.scrollTo(0,0);document.title="TypeScript Quick Quiz — TSLearn";
+}
+
+function renderNav(active) {
+  const list = document.getElementById("navList"); list.innerHTML = "";
+  TS_LESSONS.forEach((l, i) => {
+    const a = el("a", { href: "#lesson-" + (i + 1), class: (i === active ? "active " : "") + (done.has(i) ? "done" : "") });
+    a.innerHTML = '<span class="n">' + (done.has(i) && i !== active ? "✓" : i + 1) + '</span><span></span>';
+    a.lastChild.textContent = l.title;
+    list.append(a);
+  });
+  const quizLink=el("a",{href:"#quiz",class:location.hash==="#quiz"?"active":""});quizLink.innerHTML='<span class="n">🧠</span><span>Quick Quiz & Certificate</span>';if(quizDone)quizLink.classList.add("done");list.append(quizLink);
+  const total = TS_LESSONS.length + 1, completed = done.size + (quizDone ? 1 : 0);
+  document.getElementById("progText").textContent = completed + " / " + total + " milestones";
+  document.getElementById("progBar").style.width = (completed / total * 100) + "%";
+}
+
+function renderLesson(i) {
+  const L = TS_LESSONS[i], main = document.getElementById("main");
+  main.innerHTML = "";
+  main.append(el("div", { class: "hero" }, '<div class="crumb">Lesson ' + (i + 1) + ' of ' + TS_LESSONS.length + '</div><h1><span class="emoji">' + L.emoji + '</span>' + L.title + '</h1><p class="lead">' + L.lead + '</p>'));
+
+  const keys = el("div", { class: "keys" });
+  L.keys.forEach(k => keys.append(el("div", { class: "key" }, "<h3>" + k[0] + "</h3><p>" + k[1] + "</p>")));
+  main.append(keys);
+
+  main.append(el("h2", {}, "Try it yourself"));
+  main.append(el("p", {}, "These examples are <b>live</b>. Edit the code, press <b>Run</b>, and watch the type checker. Red messages are TypeScript helping you!"));
+  L.examples.forEach((ex, n) => {
+    const editor = makeEditor("Example " + (i + 1) + "." + (n + 1) + " — " + ex.title, ex.desc, ex.code);
+    editor.append(el("div", { class: "practice-hint" }, "✏️ <strong>Practice:</strong> Change a number, word, or input (for example, 2026 → 2027), predict the output, then press Run again. Try changing the type too and notice the compiler message."));
+    main.append(editor);
+  });
+
+  if (L.tip) main.append(el("div", { class: "tip" }, "<span>💡</span><div>" + L.tip + "</div>"));
+
+  const ch = el("div", { class: "challenge" }), inner = el("div", { class: "challenge-in" });
+  inner.append(el("h2", {}, 'Your turn <span class="tag">Challenge</span>'));
+  inner.append(el("p", {}, L.challenge.prompt));
+  const challengeEditor = makeEditor("Challenge " + (i + 1), "", L.challenge.starter);
+  challengeEditor.append(el("div", { class: "practice-hint" }, "✏️ <strong>Practice:</strong> Make one small change to your solution or test a new input. Run it again and explain why the output changed."));
+  inner.append(challengeEditor);
+  const det = el("details", { class: "sol" }, "<summary>Stuck? Show a solution</summary><pre></pre>");
+  det.querySelector("pre").textContent = L.challenge.solution;
+  inner.append(det); ch.append(inner); main.append(ch);
+
+  const pager = el("div", { class: "pager" });
+  const prev = el("button", { class: "ghost", type: "button" }, "← Previous");
+  prev.disabled = i === 0; prev.style.opacity = i === 0 ? ".3" : "1";
+  prev.onclick = () => go(i - 1);
+  const comp = el("button", { class: "complete" + (done.has(i) ? " is" : ""), type: "button" }, done.has(i) ? "✓ Completed" : "Mark as complete");
+  comp.onclick = () => { done.has(i) ? done.delete(i) : done.add(i); saveDone(); renderNav(i); comp.className = "complete" + (done.has(i) ? " is" : ""); comp.textContent = done.has(i) ? "✓ Completed" : "Mark as complete"; };
+  const next = el("button", { class: "next", type: "button" }, i === TS_LESSONS.length - 1 ? "🎉 All done!" : "Next lesson →");
+  next.onclick = () => { done.add(i); saveDone(); if (i < TS_LESSONS.length - 1) go(i + 1); else { renderNav(i); next.textContent = "🎓 You finished TypeScript Basics!"; } };
+  pager.append(prev, comp, next); main.append(pager);
+
+  renderNav(i);
+  window.scrollTo(0, 0);
+  document.title = "Lesson " + (i + 1) + ": " + L.title + " — TSLearn";
+}
+
+function go(i) { location.hash = "lesson-" + (i + 1); }
+function route() {
+  if (location.hash === "#quiz") { renderQuiz(); document.getElementById("nav").classList.remove("open"); return; }
+  const m = /^#lesson-(\d+)$/.exec(location.hash);
+  let i = m ? parseInt(m[1], 10) - 1 : 0;
+  if (!(i >= 0 && i < TS_LESSONS.length)) i = 0;
+  renderLesson(i);
+  document.getElementById("nav").classList.remove("open");
+}
+window.addEventListener("hashchange", route);
+document.getElementById("menuBtn").onclick = () => document.getElementById("nav").classList.toggle("open");
+const themeBtn=document.getElementById("themeBtn");
+try{if(localStorage.getItem("tslearn-theme")==="light")document.body.classList.add("light")}catch(e){}
+function syncThemeButton(){themeBtn.textContent=document.body.classList.contains("light")?"🌙 Dark":"☀️ Light"}
+syncThemeButton();themeBtn.onclick=()=>{document.body.classList.toggle("light");try{localStorage.setItem("tslearn-theme",document.body.classList.contains("light")?"light":"dark")}catch(e){}syncThemeButton()};
+document.getElementById("quizBtn").onclick=()=>{location.hash="quiz"};
+route();
+</script>
+</body>
+</html>
