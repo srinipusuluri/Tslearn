@@ -290,19 +290,28 @@ const TS_LESSONS = [
   ],
   examples:[
     {title:"Your first TypeScript program", desc:"Run it, then open <b>Show compiled JavaScript</b> below the output to see the types disappear.",
-     code:String.raw`const greeting: string = "Hello, TypeScript!";
+     code:String.raw`// Declare a constant of type string and give it a value
+const greeting: string = "Hello, TypeScript!";
+// Print the value of greeting
 console.log(greeting);
 
+// Declare a constant of type number
 const year: number = 2026;
+// Print a label followed by the number
 console.log("Year:", year);
+// Template literal: the ¤{...} part is replaced by the calculated value (2027)
 console.log(§Next year is ¤{year + 1}§);`},
     {title:"Let TypeScript catch your bugs", desc:"This code has <b>two intentional mistakes</b>. Read the red messages: the program still runs, but TypeScript warned you first.", expectErrors:true,
-     code:String.raw`let age: number = 15;
+     code:String.raw`// A variable that may only hold numbers
+let age: number = 15;
 age = "fifteen";            // ❌ a string is not a number
 
+// Function that takes a number and returns a number
 function double(n: number): number {
+  // Multiply the input by 2 and send it back
   return n * 2;
 }
+// Valid call: 21 is a number -> 42
 console.log(double(21));
 console.log(double("21"));  // ❌ wrong argument type`}
   ],
@@ -314,10 +323,14 @@ console.log(double("21"));  // ❌ wrong argument type`}
 
 console.log(language, lessons, fun);
 `,
-    solution:String.raw`const language: string = "TypeScript";
+    solution:String.raw`// A string variable
+const language: string = "TypeScript";
+// A number variable
 const lessons: number = 10;
+// A boolean (true/false) variable
 const fun: boolean = true;
 
+// Print all three values
 console.log(language, lessons, fun);`
   }
 },
@@ -331,32 +344,45 @@ console.log(language, lessons, fun);`
   ],
   examples:[
     {title:"Primitive types & inference", desc:"Annotations are optional when you assign a value right away.",
-     code:String.raw`let username: string = "Maya";
+     code:String.raw`// Text value with an explicit string type
+let username: string = "Maya";
+// A variable that may only hold numbers
 let age: number = 15;
+// True/false value
 let isStudent: boolean = true;
+// Print the three typed variables
 console.log(username, age, isStudent);
 
 // Type inference: TypeScript works it out for you
 let city = "Dallas";    // string
 let count = 42;         // number
+// typeof shows the type at runtime: string number
 console.log(typeof city, typeof count);
 
 const PI = 3.14159;     // const gets the exact literal type 3.14159
+// Print the constant
 console.log(PI);`},
     {title:"any, unknown and null", desc:"Prefer <code>unknown</code> over <code>any</code>: you must prove what it is before using it.",
-     code:String.raw`let anything: any = "hello";
+     code:String.raw`// any turns off type checking for this variable
+let anything: any = "hello";
 anything = 42;                      // allowed, but TypeScript stops helping
+// Works at runtime, but TypeScript no longer checks it
 console.log(anything.toFixed(1));
 
+// unknown is safer than any: you must check the type before using it
 let safe: unknown = "hello";
+// Type check: inside this block TypeScript knows safe is a string
 if (typeof safe === "string") {
   console.log(safe.toUpperCase());  // ✅ narrowed to string
 }
 
+// text can be a string or null; returns a number or a string
 function lengthOf(text: string | null): number | string {
   return text?.length ?? "no value";   // optional chaining + default
 }
+// Prints 5
 console.log(lengthOf("hello"));
+// Prints "no value"
 console.log(lengthOf(null));`}
   ],
   tip:"Turn on <code>strict</code> mode in real projects (this playground already has it). It catches the most bugs.",
@@ -368,10 +394,14 @@ let passed: boolean = "yes";
 
 console.log(studentName, score, passed);
 `,
-    solution:String.raw`let studentName: string = "Maya";
+    solution:String.raw`// Student name (string)
+let studentName: string = "Maya";
+// Score (number)
 let score: number = 100;
+// Did the student pass? (boolean)
 let passed: boolean = true;
 
+// Print all three values
 console.log(studentName, score, passed);`
   }
 },
@@ -385,28 +415,43 @@ console.log(studentName, score, passed);`
   ],
   examples:[
     {title:"Typed arrays", desc:"map, filter and reduce keep their types all the way through.",
-     code:String.raw`const fruits: string[] = ["apple", "banana", "cherry"];
+     code:String.raw`// An array that may only contain strings
+const fruits: string[] = ["apple", "banana", "cherry"];
+// Same idea, written as Array<number>
 const scores: Array<number> = [90, 85, 77];
 
+// Add an item to the end of the array
 fruits.push("mango");
+// Print the array and its length
 console.log(fruits, fruits.length);
 
+// map() builds a new array with 5 added to each score
 console.log(scores.map(s => s + 5));
+// filter() keeps only the scores that are 80 or more
 console.log(scores.filter(s => s >= 80));
 
+// reduce() adds all scores together, starting from 0
 const total = scores.reduce((sum, s) => sum + s, 0);
+// Print the total and the average with 1 decimal place
 console.log("Total:", total, "Average:", (total / scores.length).toFixed(1));`},
     {title:"Tuples and readonly", desc:"A tuple is like a tiny record where position matters.",
-     code:String.raw`const person: [string, number] = ["Maya", 15];
+     code:String.raw`// Tuple: fixed length, a string first and then a number
+const person: [string, number] = ["Maya", 15];
+// Access tuple items by position
 console.log(person[0], person[1]);
 
 const [personName, personAge] = person;    // destructuring
+// Print the unpacked values
 console.log(personName, personAge);
 
+// Read-only tuple: its items cannot be changed
 const point: readonly [number, number] = [10, 20];
+// Print the tuple
 console.log(point);
 
+// Read-only array: push, pop etc. are not allowed
 const days: readonly string[] = ["Mon", "Tue", "Wed"];
+// Reading is fine: length is 3, includes() returns true
 console.log(days.length, days.includes("Tue"));
 // days.push("Thu");   // ❌ uncomment to see the error`}
   ],
@@ -421,11 +466,15 @@ console.log(days.length, days.includes("Tue"));
 
 console.log("original:", numbers);
 `,
-    solution:String.raw`const numbers: number[] = [3, 8, 1, 9, 4];
+    solution:String.raw`// An array of numbers
+const numbers: number[] = [3, 8, 1, 9, 4];
 
+// Spread (...) passes each item as a separate argument -> 9
 console.log("max:", Math.max(...numbers));
+// Copy the array, then sort the copy from smallest to largest
 console.log("sorted:", [...numbers].sort((a, b) => a - b));
 
+// The original array is unchanged
 console.log("original:", numbers);`
   }
 },
@@ -439,43 +488,66 @@ console.log("original:", numbers);`
   ],
   examples:[
     {title:"Typed functions", desc:"Regular functions, arrow functions, defaults and optional parameters.",
-     code:String.raw`function add(a: number, b: number): number {
+     code:String.raw`// Typed inputs a and b, typed return value
+function add(a: number, b: number): number {
+  // Add the two numbers
   return a + b;
 }
+// Prints 5
 console.log(add(2, 3));
 
+// Arrow function version: multiplies two numbers
 const multiply = (a: number, b: number): number => a * b;
+// Prints 20
 console.log(multiply(4, 5));
 
+// greeting has a default value, so it is optional when calling
 function greet(name: string, greeting: string = "Hello"): string {
+  // Build the greeting text with a template literal
   return §¤{greeting}, ¤{name}!§;
 }
+// Uses the default greeting -> Hello, Maya!
 console.log(greet("Maya"));
+// Overrides the default -> Hi, Leo!
 console.log(greet("Leo", "Hi"));
 
+// nick? means the second argument is optional
 function nickname(first: string, nick?: string): string {
+  // ?? uses first when nick is undefined or null
   return nick ?? first;
 }
+// Prints Alexander Alex
 console.log(nickname("Alexander"), nickname("Alexander", "Alex"));`},
     {title:"Function types, rest & void", desc:"Pass functions as arguments and collect extra arguments with <code>...rest</code>.",
-     code:String.raw`type MathOp = (a: number, b: number) => number;
+     code:String.raw`// A type alias describing any function that takes two numbers and returns a number
+type MathOp = (a: number, b: number) => number;
 
 const subtract: MathOp = (a, b) => a - b;   // a and b are inferred!
 
+// Takes two numbers and a function (op) to apply to them
 function calculate(a: number, b: number, op: MathOp): number {
+  // Call the function that was passed in
   return op(a, b);
 }
+// Prints 6
 console.log(calculate(10, 4, subtract));
+// Pass an inline arrow function -> 40
 console.log(calculate(10, 4, (x, y) => x * y));
 
+// Rest parameter: collects any number of arguments into an array
 function sum(...nums: number[]): number {
+  // Add up all the numbers, starting from 0
   return nums.reduce((t, n) => t + n, 0);
 }
+// Prints 10
 console.log(sum(1, 2, 3, 4));
 
+// void means the function returns nothing
 function logMessage(msg: string): void {
+  // Print the message with a prefix
   console.log("LOG:", msg);
 }
+// Call the function
 logMessage("done");`}
   ],
   tip:"You can usually skip the return type because TypeScript infers it, but writing it on exported functions makes your code self-documenting.",
@@ -488,8 +560,11 @@ logMessage("done");`}
 console.log(average(2, 4, 6));
 console.log(average(10, 20));
 `,
-    solution:String.raw`function average(...nums: number[]): number {
+    solution:String.raw`// Accepts any number of numbers
+function average(...nums: number[]): number {
+  // Add all the numbers together
   const total = nums.reduce((sum, n) => sum + n, 0);
+  // Total divided by how many numbers were given
   return total / nums.length;
 }
 
@@ -507,35 +582,54 @@ console.log(average(10, 20));    // 15`
   ],
   examples:[
     {title:"Interfaces", desc:"Objects must match the interface exactly: no missing and no extra properties.",
-     code:String.raw`interface User {
+     code:String.raw`// An interface describes the shape of an object
+interface User {
+  // A number property
   id: number;
+  // A string property
   name: string;
   email?: string;            // optional
+  // readonly: can be set once but never changed
   readonly createdAt: string;
 }
 
+// Create an object that matches the User shape (email is optional, so it can be left out)
 const user: User = { id: 1, name: "Maya", createdAt: "2026-01-01" };
+// Print the object
 console.log(user);
 
+// Optional property can be added later
 user.email = "maya@example.com";
+// Print the email
 console.log(user.email);
 // user.createdAt = "2027";   // ❌ readonly
 
+// Takes a User and returns text
 function describe(u: User): string {
+  // Build text like: Maya (#1)
   return §¤{u.name} (#¤{u.id})§;
 }
+// Prints Maya (#1)
 console.log(describe(user));`},
     {title:"Type aliases, extends & excess properties", desc:"Line 12 has an <b>intentional error</b>: TypeScript spots the extra property <code>z</code>.", expectErrors:true,
-     code:String.raw`type Point = { x: number; y: number };
+     code:String.raw`// A type alias for an object with x and y coordinates
+type Point = { x: number; y: number };
 
+// Base interface: every shape has a name and an origin point
 interface Shape { name: string; origin: Point; }
+// Circle inherits everything from Shape and adds a radius
 interface Circle extends Shape { radius: number; }
 
+// Object must provide all properties from Shape and Circle
 const c: Circle = { name: "circle", origin: { x: 0, y: 0 }, radius: 5 };
+// Print the circle
 console.log(c);
+// Area = pi x radius squared, shown with 2 decimals
 console.log("Area:", (Math.PI * c.radius ** 2).toFixed(2));
 
+// A valid Point
 const p: Point = { x: 1, y: 2 };
+// Print the point
 console.log(p);
 const bad: Point = { x: 1, y: 2, z: 3 };   // ❌ 'z' does not exist in Point`}
   ],
@@ -548,15 +642,22 @@ const bad: Point = { x: 1, y: 2, z: 3 };   // ❌ 'z' does not exist in Point`}
 
 // console.log(myBook);
 `,
-    solution:String.raw`interface Book {
+    solution:String.raw`// Describe the shape of a book
+interface Book {
+  // Title text (required)
   title: string;
+  // Author name (required)
   author: string;
+  // Number of pages (required)
   pages: number;
+  // Optional: has the book been read?
   read?: boolean;
 }
 
+// Create a book; the optional read property can be left out
 const myBook: Book = { title: "TypeScript Handbook", author: "Microsoft", pages: 300 };
 
+// Print the book object
 console.log(myBook);`
   }
 },
@@ -570,37 +671,56 @@ console.log(myBook);`
   ],
   examples:[
     {title:"Unions, narrowing and literals", desc:"Inside each <code>if</code> branch TypeScript knows the exact type.",
-     code:String.raw`let id: number | string = 101;
+     code:String.raw`// Union type: id can be a number OR a string
+let id: number | string = 101;
+// Allowed, because string is part of the union
 id = "A-101";
+// Print the id
 console.log(id);
 
+// Accepts either a number or a string
 function printId(id: number | string): void {
+  // Narrowing: check which type we have
   if (typeof id === "string") {
     console.log(id.toUpperCase());     // id is a string here
   } else {
     console.log(id.toFixed(2));        // id is a number here
   }
 }
+// Takes the string branch -> ABC
 printId("abc");
+// Takes the number branch -> 7.00
 printId(7);
 
+// Literal union: only these four exact strings are allowed
 type Direction = "up" | "down" | "left" | "right";
+// A valid value
 let move: Direction = "up";
+// Print the direction
 console.log(move);
 // move = "forward";   // ❌ not one of the four`},
     {title:"Discriminated unions", desc:"A shared <code>kind</code> field lets TypeScript pick the right shape in a <code>switch</code>.",
-     code:String.raw`interface Circle { kind: "circle"; radius: number; }
+     code:String.raw`// Circle has kind "circle" and a radius
+interface Circle { kind: "circle"; radius: number; }
+// Square has kind "square" and a side length
 interface Square { kind: "square"; side: number; }
+// A Shape is either a Circle or a Square (discriminated union)
 type Shape = Circle | Square;
 
+// Calculate the area of any shape
 function area(s: Shape): number {
+  // Check the kind property; TypeScript narrows the type in each case
   switch (s.kind) {
+    // Circle: pi x radius squared
     case "circle": return Math.PI * s.radius ** 2;
+    // Square: side squared
     case "square": return s.side ** 2;
   }
 }
 
+// Circle with radius 2 -> 12.57
 console.log(area({ kind: "circle", radius: 2 }).toFixed(2));
+// Square with side 3 -> 9
 console.log(area({ kind: "square", side: 3 }));`}
   ],
   tip:"If you add a new shape to the union, TypeScript will warn you about every <code>switch</code> that forgot to handle it. Super powerful for refactoring.",
@@ -612,17 +732,25 @@ console.log(area({ kind: "square", side: 3 }));`}
 
 // console.log(label("done"));
 `,
-    solution:String.raw`type Status = "pending" | "done" | "failed";
+    solution:String.raw`// Only these three status values are allowed
+type Status = "pending" | "done" | "failed";
 
+// Convert a status into display text
 function label(status: Status): string {
+  // Pick the branch that matches the status
   switch (status) {
+    // Handle the pending status
     case "pending": return "⏳ Pending";
+    // Handle the done status
     case "done":    return "✅ Done";
+    // Handle the failed status
     case "failed":  return "❌ Failed";
   }
 }
 
+// Prints ✅ Done
 console.log(label("done"));
+// Prints ❌ Failed
 console.log(label("failed"));`
   }
 },
@@ -636,66 +764,100 @@ console.log(label("failed"));`
   ],
   examples:[
     {title:"Classes and inheritance", desc:"<code>Dog</code> extends <code>Animal</code> and overrides <code>speak()</code>.",
-     code:String.raw`class Animal {
+     code:String.raw`// A class is a blueprint for creating objects
+class Animal {
+  // A string property
   name: string;
 
+  // Runs when you create a new object with new
   constructor(name: string) {
+    // Store the given name on this object
     this.name = name;
   }
 
+  // A method that returns text
   speak(): string {
+    // Generic animal sound
     return §¤{this.name} makes a sound§;
   }
 }
 
+// Dog inherits from Animal and can add or override things
 class Dog extends Animal {
+  // A method that returns text
   speak(): string {
+    // Overrides the Animal version
     return §¤{this.name} says Woof!§;
   }
+  // A method only dogs have
   fetch(): string {
+    // Dog-only behaviour
     return §¤{this.name} fetched the ball§;
   }
 }
 
+// Create an Animal object
 const generic = new Animal("Creature");
+// Create a Dog object
 const rex = new Dog("Rex");
+// Prints Creature makes a sound
 console.log(generic.speak());
+// Prints Rex says Woof!
 console.log(rex.speak());
+// Prints Rex fetched the ball
 console.log(rex.fetch());`},
     {title:"Access modifiers & interfaces", desc:"A bank account whose balance can only change through safe methods.",
-     code:String.raw`class BankAccount {
+     code:String.raw`// A class with private data
+class BankAccount {
+  // private: only code inside this class can touch balance
   private balance: number;
 
   // "public readonly owner" creates and assigns the property for you
   constructor(public readonly owner: string, initial: number = 0) {
+    // Set the starting balance
     this.balance = initial;
   }
 
+  // Add money to the account
   deposit(amount: number): void {
+    // Reject zero or negative amounts by throwing an error
     if (amount <= 0) throw new Error("Deposit must be positive");
+    // Add the amount to the balance
     this.balance += amount;
   }
 
+  // Safe way to read the private balance
   getBalance(): number {
+    // Send back the balance
     return this.balance;
   }
 }
 
+// Create an account owned by Maya with 100
 const acct = new BankAccount("Maya", 100);
+// Deposit 50 (balance is now 150)
 acct.deposit(50);
+// Prints Maya 150
 console.log(acct.owner, acct.getBalance());
 
+// Try the code below; if it throws, jump to catch
 try {
+  // This throws because -5 is not positive
   acct.deposit(-5);
 } catch (e) {
+  // Show the error message (e as Error tells TypeScript the type)
   console.log("Error:", (e as Error).message);
 }
 // console.log(acct.balance);   // ❌ private
 
+// Contract: anything Printable must have a print() method
 interface Printable { print(): void; }
+// implements makes TypeScript check the class follows the contract
 class Report implements Printable {
+  // Required method from the interface
   print(): void { console.log("Printing report..."); }
 }
+// Create a Report and call print() right away
 new Report().print();`}
   ],
   tip:"TypeScript's <code>private</code> is checked at compile time. For truly private fields at runtime use JavaScript's <code>#field</code> syntax.",
@@ -708,20 +870,29 @@ new Report().print();`}
 // c.increment();
 // console.log(c.value());   // 2
 `,
-    solution:String.raw`class Counter {
+    solution:String.raw`// A simple counter class
+class Counter {
+  // Hidden counter that starts at 0
   private count = 0;
 
+  // Add one to the counter
   increment(): void {
+    // Increase count by 1
     this.count++;
   }
 
+  // Read the current count
   value(): number {
+    // Send back the count
     return this.count;
   }
 }
 
+// Create a counter
 const c = new Counter();
+// Count is 1 (and then 2 on the next call)
 c.increment();
+// Count is 1 (and then 2 on the next call)
 c.increment();
 console.log(c.value());   // 2`
   }
@@ -736,39 +907,60 @@ console.log(c.value());   // 2`
   ],
   examples:[
     {title:"Generic functions", desc:"The type of the result follows the type of the input.",
-     code:String.raw`function identity<T>(value: T): T {
+     code:String.raw`// Generic function: T is a placeholder for any type
+function identity<T>(value: T): T {
+  // Return exactly what was passed in, with the same type
   return value;
 }
 console.log(identity<string>("hello"));   // T = string (explicit)
 console.log(identity(42));                // T = number (inferred)
 
+// Works for an array of any type; the result may be undefined if the array is empty
 function firstItem<T>(items: T[]): T | undefined {
+  // Return the first item
   return items[0];
 }
 console.log(firstItem([10, 20, 30]));     // number | undefined
 console.log(firstItem(["a", "b"]));       // string | undefined
+// Empty array -> undefined
 console.log(firstItem([]));`},
     {title:"Generic interfaces, constraints & classes", desc:"A type-safe <code>Stack</code> that works for any element type.",
-     code:String.raw`interface Box<T> { value: T; }
+     code:String.raw`// Generic interface: a box that holds a value of type T
+interface Box<T> { value: T; }
+// A box of numbers
 const numBox: Box<number> = { value: 42 };
+// A box of strings
 const strBox: Box<string> = { value: "hi" };
+// Print both boxes
 console.log(numBox, strBox);
 
+// T must have a length property (strings and arrays do)
 function getLength<T extends { length: number }>(item: T): number {
+  // Safe to use length because of the constraint
   return item.length;
 }
+// Prints 5 3
 console.log(getLength("hello"), getLength([1, 2, 3]));
 
+// Generic class: a stack that holds items of type T
 class Stack<T> {
+  // Hidden array that stores the items
   private items: T[] = [];
+  // Add an item to the top
   push(item: T): void { this.items.push(item); }
+  // Remove and return the top item (undefined if empty)
   pop(): T | undefined { return this.items.pop(); }
+  // A getter: read it as stack.size, without brackets
   get size(): number { return this.items.length; }
 }
 
+// A stack that only accepts numbers
 const stack = new Stack<number>();
+// Add 1 (and 2 on the next line)
 stack.push(1);
+// Now the stack holds 1 and 2
 stack.push(2);
+// Removes 2, so prints 2 1
 console.log(stack.pop(), stack.size);`}
   ],
   tip:"You have been using generics already: <code>string[]</code> is <code>Array&lt;string&gt;</code> and <code>Promise&lt;number&gt;</code> is a generic type too.",
@@ -780,12 +972,17 @@ console.log(stack.pop(), stack.size);`}
 // console.log(lastItem(["a", "b"]));       // "b"
 // console.log(lastItem([]));               // undefined
 `,
-    solution:String.raw`function lastItem<T>(items: T[]): T | undefined {
+    solution:String.raw`// Generic: works for an array of any type
+function lastItem<T>(items: T[]): T | undefined {
+  // The last index is length - 1
   return items[items.length - 1];
 }
 
+// Prints 3
 console.log(lastItem([1, 2, 3]));
+// Prints b
 console.log(lastItem(["a", "b"]));
+// Prints undefined
 console.log(lastItem([]));`
   }
 },
@@ -799,44 +996,65 @@ console.log(lastItem([]));`
   ],
   examples:[
     {title:"Partial, Pick, Omit, Readonly", desc:"Derive new types from one source of truth.",
-     code:String.raw`interface Todo { id: number; title: string; done: boolean; }
+     code:String.raw`// Shape of a to-do item
+interface Todo { id: number; title: string; done: boolean; }
 
+// A complete Todo
 const base: Todo = { id: 1, title: "Learn TS", done: false };
 
 const update: Partial<Todo> = { done: true };      // every field optional
+// Spread: copy base, then override with update -> done becomes true
 console.log({ ...base, ...update });
 
 type TodoPreview = Pick<Todo, "id" | "title">;     // only these two
+// Only id and title are required here
 const preview: TodoPreview = { id: 1, title: "Learn TS" };
 
 type TodoDraft = Omit<Todo, "id">;                 // everything except id
+// No id needed for a draft
 const draft: TodoDraft = { title: "Write notes", done: false };
+// Print both objects
 console.log(preview, draft);
 
+// Readonly<T> makes every property read-only
 const frozen: Readonly<Todo> = base;
+// Reading is allowed
 console.log(frozen.title);
 // frozen.done = true;   // ❌ readonly`},
     {title:"Record, keyof and typeof", desc:"Safe property access with <code>keyof</code>, and types derived from real values.",
-     code:String.raw`type Role = "admin" | "user" | "guest";
+     code:String.raw`// Three possible roles
+type Role = "admin" | "user" | "guest";
 
+// Record<Role, string[]>: every role must be a key, and each value is a list of strings
 const permissions: Record<Role, string[]> = {
+  // Admin can do everything
   admin: ["read", "write", "delete"],
+  // User can read and write
   user: ["read", "write"],
+  // Guest can only read
   guest: ["read"],
 };
+// Prints the user permissions
 console.log(permissions.user);
+// List the keys: admin, user, guest
 console.log(Object.keys(permissions));
 
+// K must be a real key of obj, and the result type matches that property
 function getProp<T, K extends keyof T>(obj: T, key: K): T[K] {
+  // Look up the property
   return obj[key];
 }
 
+// A plain object; TypeScript infers its type
 const book = { title: "TS Handbook", pages: 300 };
+// Prints TS Handbook 300
 console.log(getProp(book, "title"), getProp(book, "pages"));
 // getProp(book, "author");   // ❌ "author" is not a key of book
 
 type Book = typeof book;     // { title: string; pages: number }
+// Another object with the same shape
 const another: Book = { title: "Other", pages: 10 };
+// Print it
 console.log(another);`}
   ],
   tip:"Other useful utilities to explore: <code>Required</code>, <code>ReturnType</code>, <code>Parameters</code>, <code>NonNullable</code>, <code>Awaited</code>.",
@@ -854,18 +1072,26 @@ const defaults: Settings = { theme: "dark", fontSize: 14, notifications: true };
 
 // console.log(applyOverrides({ fontSize: 18 }));
 `,
-    solution:String.raw`interface Settings {
+    solution:String.raw`// All the settings the app has
+interface Settings {
+  // Color theme name
   theme: string;
+  // Font size in pixels
   fontSize: number;
+  // Are notifications on?
   notifications: boolean;
 }
 
+// Default settings
 const defaults: Settings = { theme: "dark", fontSize: 14, notifications: true };
 
+// Partial: the caller may provide only some of the settings
 function applyOverrides(overrides: Partial<Settings>): Settings {
+  // Start with the defaults, then replace anything that was provided
   return { ...defaults, ...overrides };
 }
 
+// Only fontSize changes
 console.log(applyOverrides({ fontSize: 18 }));`
   }
 },
@@ -879,78 +1105,125 @@ console.log(applyOverrides({ fontSize: 18 }));`
   ],
   examples:[
     {title:"async / await with types", desc:"Simulates a slow network call. The output appears after short delays.",
-     code:String.raw`function wait(ms: number): Promise<void> {
+     code:String.raw`// Returns a Promise that finishes after ms milliseconds
+function wait(ms: number): Promise<void> {
+  // Call resolve after the timer ends
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+// Shape of a user
 interface User { id: number; name: string; }
 
+// async function: always returns a Promise (of a User)
 async function fetchUser(id: number): Promise<User> {
+  // Pause here for 300 ms, pretending to call a server
   await wait(300);
+  // Reject bad ids with an error
   if (id < 0) throw new Error("Invalid id");
+  // Return a user object ({ id } is shorthand for id: id)
   return { id, name: "User " + id };
 }
 
+// Entry point; async lets us use await inside
 async function main(): Promise<void> {
+  // Shown immediately
   console.log("Fetching...");
+  // Wait for the user to arrive
   const user = await fetchUser(1);
+  // Print the user
   console.log("Got:", user);
 
+  // Run both requests at the same time and wait for both
   const users = await Promise.all([fetchUser(2), fetchUser(3)]);
+  // Print just the names
   console.log(users.map(u => u.name));
 
+  // Try the code below; if it throws, jump to catch
   try {
+    // This throws, because the id is negative
     await fetchUser(-1);
   } catch (e) {
+    // Handle the error instead of crashing
     console.log("Caught:", (e as Error).message);
   }
 }
 
+// Start the program
 main();`},
     {title:"Mini project: typed Todo manager", desc:"Union types, an interface, a class and array methods working together.",
-     code:String.raw`type Priority = "low" | "medium" | "high";
+     code:String.raw`// Only these three priorities are allowed
+type Priority = "low" | "medium" | "high";
 
+// Shape of a to-do item
 interface Todo {
+  // A number property
   id: number;
+  // Title text (required)
   title: string;
+  // Is it finished?
   done: boolean;
+  // Uses the Priority type from above
   priority: Priority;
 }
 
+// Manages a list of todos
 class TodoList {
+  // Hidden array that stores every todo
   private todos: Todo[] = [];
+  // Counter used to give each todo a unique id
   private nextId = 1;
 
+  // Create a todo; priority defaults to medium
   add(title: string, priority: Priority = "medium"): Todo {
+    // Build the todo, then increase nextId for the next one
     const todo: Todo = { id: this.nextId++, title, done: false, priority };
+    // Save it in the list
     this.todos.push(todo);
+    // Give the new todo back to the caller
     return todo;
   }
 
+  // Mark a todo done; returns whether it was found
   complete(id: number): boolean {
+    // Find the todo with this id (or undefined)
     const todo = this.todos.find(t => t.id === id);
+    // Not found: report failure
     if (!todo) return false;
+    // Mark it as done
     todo.done = true;
+    // Report success
     return true;
   }
 
+  // Get the todos that are not done yet
   pending(): Todo[] {
+    // Keep only the unfinished ones
     return this.todos.filter(t => !t.done);
   }
 
+  // Short progress text
   summary(): string {
+    // Count the finished todos
     const done = this.todos.filter(t => t.done).length;
+    // Text like 1/3 done
     return §¤{done}/¤{this.todos.length} done§;
   }
 }
 
+// Create an empty list
 const list = new TodoList();
+// Add a high priority todo
 list.add("Learn interfaces", "high");
+// Add a todo with the default (medium) priority
 list.add("Practice generics");
+// Add a low priority todo
 list.add("Build a project", "low");
 
+// Mark todo number 1 as done
 list.complete(1);
+// Print the titles of unfinished todos
 console.log(list.pending().map(t => t.title));
+// Prints 1/3 done
 console.log(list.summary());
 console.log(list.complete(99));   // false: no such todo`}
   ],
@@ -968,18 +1241,25 @@ console.log(list.complete(99));   // false: no such todo`}
 // }
 // main();
 `,
-    solution:String.raw`function wait(ms: number): Promise<void> {
+    solution:String.raw`// Returns a Promise that finishes after ms milliseconds
+function wait(ms: number): Promise<void> {
+  // Call resolve after the timer ends
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+// Doubles a number after a short delay
 async function delayedDouble(n: number): Promise<number> {
+  // Pause for 200 ms
   await wait(200);
+  // Multiply the input by 2 and send it back
   return n * 2;
 }
 
+// Entry point
 async function main() {
   console.log(await delayedDouble(21));   // 42
 }
+// Start the program
 main();`
   }
 }
@@ -989,21 +1269,32 @@ main();`
  lead:"A union says a value can have more than one type. Narrow it with checks before you use type-specific features.",
  keys:[["Union |","string | number means either type"],["typeof","Check primitive types before operating"],["Discriminated union","A shared literal field makes variants easy to distinguish"]],
  examples:[
-  {title:"Check before you use",desc:"TypeScript narrows the value inside each branch.",code:String.raw`function formatId(id: string | number): string {
+  {title:"Check before you use",desc:"TypeScript narrows the value inside each branch.",code:String.raw`// id can be text or a number
+function formatId(id: string | number): string {
+  // Number branch: format it as ID-42
   if (typeof id === "number") return §ID-¤{id.toFixed(0)}§;
+  // String branch: convert to capital letters
   return id.toUpperCase();
 }
+// Prints ID-42
 console.log(formatId(42));
+// Prints ABC-7
 console.log(formatId("abc-7"));`},
-  {title:"Discriminated union",desc:"The kind field tells TypeScript which object shape is present.",code:String.raw`type Result =
+  {title:"Discriminated union",desc:"The kind field tells TypeScript which object shape is present.",code:String.raw`// A Result is one of two shapes, told apart by the kind property
+type Result =
   | { kind: "success"; data: string }
   | { kind: "error"; message: string };
 
+// Print a result
 function show(result: Result): void {
+  // Success: TypeScript knows data exists here
   if (result.kind === "success") console.log(result.data);
+  // Error: TypeScript knows message exists here
   else console.log("Oops:", result.message);
 }
+// Prints Saved!
 show({ kind: "success", data: "Saved!" });
+// Prints Oops: Try again
 show({ kind: "error", message: "Try again" });`}
  ],
  tip:"Avoid type assertions as a shortcut. A real runtime check is safer and helps TypeScript prove what your code can do.",
@@ -1012,10 +1303,14 @@ show({ kind: "error", message: "Try again" });`}
   return "";
 }
 console.log(describe(12));
-console.log(describe("hello"));`,solution:String.raw`function describe(value: string | number): string {
+console.log(describe("hello"));`,solution:String.raw`// Describe text or a number
+function describe(value: string | number): string {
+  // Ternary: pick the text based on the type of value
   return typeof value === "number" ? §Number: ¤{value}§ : §Text: ¤{value}§;
 }
+// Prints Number: 12
 console.log(describe(12));
+// Prints Text: hello
 console.log(describe("hello"));`}
 },
 {
@@ -1023,27 +1318,44 @@ console.log(describe("hello"));`}
  lead:"Use Map for key-value data and Set for unique values. Their types keep your collection operations predictable.",
  keys:[["Map<K, V>","Store typed keys and values"],["Set<T>","Keep each value only once"],["Iterate","for...of visits collection entries"]],
  examples:[
-  {title:"Map for lookup",desc:"A Map can use keys of different types; here we use string keys.",code:String.raw`const prices = new Map<string, number>();
+  {title:"Map for lookup",desc:"A Map can use keys of different types; here we use string keys.",code:String.raw`// A Map with string keys and number values
+const prices = new Map<string, number>();
+// Store coffee -> 4
 prices.set("coffee", 4);
+// Store tea -> 3
 prices.set("tea", 3);
+// Look up a key -> 4
 console.log(prices.get("coffee"));
+// Check if a key exists -> true
 console.log("Has tea?", prices.has("tea"));
+// Loop over each key/value pair
 for (const [item, price] of prices) {
+  // Print one pair
   console.log(item, price);
 }`},
-  {title:"Set removes duplicates",desc:"Create a unique list and use set operations such as add, has, and delete.",code:String.raw`const tags = new Set<string>(["AI", "CRM", "AI"]);
+  {title:"Set removes duplicates",desc:"Create a unique list and use set operations such as add, has, and delete.",code:String.raw`// A Set keeps only unique values, so the second "AI" is dropped
+const tags = new Set<string>(["AI", "CRM", "AI"]);
+// Add a new value
 tags.add("RAG");
+// Spread the set into an array to print it
 console.log([...tags]);
+// Membership check -> true
 console.log(tags.has("CRM"));
+// Remove a value
 tags.delete("CRM");
+// Number of unique values left
 console.log(tags.size);`}
  ],
  tip:"Choose an array when order and repeated items matter; choose a Set for uniqueness; choose a Map when keys map to values.",
  challenge:{prompt:"Use a <code>Set</code> to remove repeated names from the array, then print the unique count.",starter:String.raw`const names = ["Ava", "Leo", "Ava", "Mia", "Leo"];
 // create a Set and print it
-// print the number of unique names`,solution:String.raw`const names = ["Ava", "Leo", "Ava", "Mia", "Leo"];
+// print the number of unique names`,solution:String.raw`// An array with repeated names
+const names = ["Ava", "Leo", "Ava", "Mia", "Leo"];
+// Converting to a Set removes duplicates
 const uniqueNames = new Set<string>(names);
+// Back to an array to print
 console.log([...uniqueNames]);
+// How many unique names
 console.log("Unique:", uniqueNames.size);`}
 },
 {
@@ -1051,22 +1363,37 @@ console.log("Unique:", uniqueNames.size);`}
  lead:"Generics let you write reusable code while preserving the type of each value. Utility types transform existing types.",
  keys:[["<T>","A type parameter that is inferred or supplied"],["Reusable","Keep input and output types connected"],["Partial / Pick","Build flexible shapes from an interface"]],
  examples:[
-  {title:"A generic function",desc:"The same function works with strings or numbers without losing their types.",code:String.raw`function first<T>(items: T[]): T | undefined {
+  {title:"A generic function",desc:"The same function works with strings or numbers without losing their types.",code:String.raw`// Generic: returns the first item, whatever its type
+function first<T>(items: T[]): T | undefined {
+  // Return the first item
   return items[0];
 }
+// T is inferred as string
 const firstName = first(["Ava", "Leo"]);
+// T is inferred as number
 const firstScore = first([95, 88]);
+// ?. only calls the method if the value is not undefined
 console.log(firstName?.toUpperCase());
+// Number method works because TypeScript knows it is a number
 console.log(firstScore?.toFixed(1));`},
-  {title:"Utility types",desc:"Partial makes properties optional; Pick selects only chosen properties.",code:String.raw`interface User {
+  {title:"Utility types",desc:"Partial makes properties optional; Pick selects only chosen properties.",code:String.raw`// An interface describes the shape of an object
+interface User {
+  // A number property
   id: number;
+  // A string property
   name: string;
+  // Email address (required)
   email: string;
 }
+// Every User property becomes optional
 type UserUpdate = Partial<User>;
+// Keep only id and name from User
 type UserCard = Pick<User, "id" | "name">;
+// Only changing the email is allowed here
 const update: UserUpdate = { email: "maya@example.com" };
+// Only id and name are needed
 const card: UserCard = { id: 7, name: "Maya" };
+// Print both objects
 console.log(update, card);`}
  ],
  tip:"Use generics when the relationship between types matters. Don't add <T> just to make code look advanced; start with a concrete type and generalize when useful.",
@@ -1075,10 +1402,14 @@ console.log(update, card);`}
   return [];
 }
 console.log(wrap("practice"));
-console.log(wrap(2026));`,solution:String.raw`function wrap<T>(value: T): T[] {
+console.log(wrap(2026));`,solution:String.raw`// Put any value inside an array of the same type
+function wrap<T>(value: T): T[] {
+  // Create a one-item array
   return [value];
 }
+// Prints [ "practice" ]
 console.log(wrap("practice"));
+// Prints [ 2026 ]
 console.log(wrap(2026));`}
 }
 
