@@ -32,3 +32,9 @@ Suggestions and improvements are welcome. Open an issue or submit a pull request
 
 - GitHub: [@srinipusuluri](https://github.com/srinipusuluri)
 - LinkedIn: [pusulurisrinivasa](https://linkedin.com/in/pusulurisrinivasa)
+
+---
+
+## 📬 Connect with me
+
+Suggestions, questions or job opportunities? Reach me on LinkedIn: **[Srinivasa Pusuluri](https://www.linkedin.com/in/pusulurisrinivasa/)**
